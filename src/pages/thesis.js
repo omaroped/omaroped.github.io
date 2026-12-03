@@ -150,7 +150,35 @@ function Task() {
           caption="The whole machine: tracked base, 6-DoF arm, depth camera and compute, all onboard"
         />
       </div>
+      <DemoVideo />
     </Block>
+  );
+}
+
+function DemoVideo() {
+  const src = useBaseUrl('/img/thesis/limo-demo.mp4');
+  const poster = useBaseUrl('/img/thesis/limo-demo-poster.jpg');
+  return (
+    <figure id="video" style={{ margin: '40px auto 0', maxWidth: '360px' }}>
+      <video
+        src={src}
+        poster={poster}
+        controls
+        muted
+        playsInline
+        preload="none"
+        style={{
+          width: '100%',
+          borderRadius: '12px',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: '#0f172a',
+          display: 'block',
+        }}
+      />
+      <figcaption style={{ ...muted, marginTop: '8px', textAlign: 'center' }}>
+        The real robot: approach at 4&times;, grasp in real time, drive at 6&times;, placing in real time
+      </figcaption>
+    </figure>
   );
 }
 
