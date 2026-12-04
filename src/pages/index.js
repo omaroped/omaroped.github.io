@@ -2,13 +2,14 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import StackingRobot from '../components/StackingRobot';
 import styles from './index.module.css';
 
-// Every statement on this page is backed by the NanoSen
+// Every statement on this page is backed by the bachelor thesis, the NanoSen
 // internship report or the CV in ../../../documents. Keep it that way.
 
-const text = { color: '#cbd5e1', lineHeight: '1.7', fontSize: '1rem' };
-const muted = { color: '#94a3b8', fontSize: '0.92rem' };
+const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
+const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
 
 function SectionHeader({ pill, title, desc }) {
   return (
@@ -36,7 +37,8 @@ function HeroHeader() {
   return (
     <header className={styles.heroBanner}>
       <div className={styles.heroContent}>
-        <h1 className={styles.heroTitle}>Omar Alobaid</h1>
+        <p className={styles.eyebrow}>Omar Alobaid · robotics, embedded, ROS 2</p>
+        <h1 className={styles.heroTitle}>I build robots, then I measure whether they work.</h1>
         <p className={styles.heroSubtitle}>
           M.Sc. student in Automation, Robotics and Control at TU Chemnitz, with a B.Sc. in Mechatronic
           Systems Engineering from Hochschule Rhein-Waal, Kleve. I build robots and embedded systems and
@@ -56,18 +58,20 @@ function HeroHeader() {
           </a>
         </div>
 
+        <StackingRobot />
+
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>
-            <div className={styles.statNumber}>ROS 2 robot</div>
-            <div className={styles.statLabel}>navigation, perception and MoveIt 2, on a real mobile manipulator</div>
+            <div className={styles.statNumber}>20 / 20</div>
+            <div className={styles.statLabel}>simulation runs that stacked all three cubes</div>
           </div>
           <div className={styles.statCard}>
-            <div className={styles.statNumber}>C and Python</div>
-            <div className={styles.statLabel}>ESP32 firmware on ESP-IDF and a desktop app for live sensor data</div>
+            <div className={styles.statNumber}>8.5 mm</div>
+            <div className={styles.statLabel}>worst offset of any cube from the one below, over those runs</div>
           </div>
           <div className={styles.statCard}>
-            <div className={styles.statNumber}>Sim to real</div>
-            <div className={styles.statLabel}>Gazebo, then the physical robot, measured stage by stage</div>
+            <div className={styles.statNumber}>7 of 10</div>
+            <div className={styles.statLabel}>of the last real-robot missions built a full stack in one start</div>
           </div>
         </div>
       </div>
@@ -124,7 +128,7 @@ function ThesisSection() {
               style={{
                 width: '100%',
                 borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--line)',
                 display: 'block',
               }}
             />
@@ -153,10 +157,10 @@ function ExperienceSection() {
             }}
           >
             <div>
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
+              <h3 style={{ fontSize: '1.4rem', fontWeight: 500, color: 'var(--ink-1)', margin: 0 }}>
                 Practical semester (mandatory internship)
               </h3>
-              <div style={{ fontSize: '1.1rem', color: '#38bdf8', fontWeight: 600, marginTop: '2px' }}>
+              <div style={{ fontSize: '1.1rem', color: 'var(--clay)', fontWeight: 500, marginTop: '2px' }}>
                 NanoSen GmbH, Chemnitz
               </div>
             </div>
@@ -235,7 +239,7 @@ function ProjectsSection() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
           {projects.map((p) => (
             <div key={p.title} className={styles.card} style={{ padding: '20px' }}>
-              <div style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '6px' }}>{p.title}</div>
+              <div style={{ fontWeight: 500, color: 'var(--ink-1)', marginBottom: '6px' }}>{p.title}</div>
               <div style={muted}>{p.desc}</div>
             </div>
           ))}
@@ -260,7 +264,7 @@ function SkillsSection() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
           {skillGroups.map((group) => (
             <div key={group.category} className={styles.card} style={{ padding: '20px' }}>
-              <h3 style={{ fontSize: '1.05rem', color: '#f8fafc', fontWeight: 600, marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '1.05rem', color: 'var(--ink-1)', fontWeight: 500, marginBottom: '12px' }}>
                 {group.category}
               </h3>
               <Tags items={group.skills} />

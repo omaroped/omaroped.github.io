@@ -8,9 +8,9 @@ import styles from './index.module.css';
 // backed by the internship report, the app documentation or the firmware
 // source in ../../../documents/internship_nanosen. No company code is shown.
 
-const text = { color: '#cbd5e1', lineHeight: '1.7', fontSize: '1rem' };
-const muted = { color: '#94a3b8', fontSize: '0.92rem' };
-const h3 = { fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: '0 0 12px' };
+const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
+const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
+const h3 = { fontSize: '1.25rem', fontWeight: 500, color: 'var(--ink-1)', margin: '0 0 12px' };
 const grid2 = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -52,7 +52,7 @@ function Figure({ src, alt, caption }) {
           style={{
             width: '100%',
             borderRadius: '12px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid var(--line)',
             background: '#fff',
             display: 'block',
           }}
@@ -77,12 +77,8 @@ function Block({ id, alt, pill, title, desc, children }) {
 function Hero() {
   return (
     <header className={styles.heroBanner} style={{ minHeight: '60vh' }}>
-      <div className={styles.glowSpotlight} />
       <div className={styles.heroContent}>
-        <div className={styles.statusBadge}>
-          <span className={styles.pulseDot} />
-          Practical semester · NanoSen GmbH, Chemnitz · Sep 2025 – Jan 2026
-        </div>
+        <p className={styles.eyebrow}>Practical semester · NanoSen GmbH, Chemnitz · Sep 2025 – Jan 2026</p>
         <h1 className={styles.heroTitle}>Smart insole: from sensor to screen</h1>
         <p className={styles.heroSubtitle}>
           NanoSen builds force-sensing insoles for medical use. Over five months I worked on the whole chain:

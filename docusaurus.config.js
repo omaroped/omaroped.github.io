@@ -26,6 +26,8 @@ const config = {
     locales: ['en'],
   },
 
+  clientModules: ['./src/clientModules/fonts.js'],
+
   presets: [
     [
       'classic',
@@ -45,7 +47,8 @@ const config = {
     ({
       colorMode: {
         defaultMode: 'dark',
-        respectPrefersColorScheme: true,
+        disableSwitch: true,
+        respectPrefersColorScheme: false,
       },
       navbar: {
         title: 'Omar Alobaid',

@@ -1,221 +1,171 @@
+/* Shared page styles for the home, thesis and NanoSen pages.
+   Editorial and left-aligned: serif headings, hairlines, one clay accent.
+   Colours and fonts come from the variables in src/css/custom.css. */
+
 .heroBanner {
-  position: relative;
-  min-height: 85vh;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 6rem 1.5rem 4rem;
-  background-color: #090d16;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
-  overflow: hidden;
-}
-
-.glowSpotlight {
-  position: absolute;
-  top: 20%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 600px;
-  height: 350px;
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.05) 50%, transparent 80%);
-  pointer-events: none;
-  filter: blur(60px);
-  z-index: 1;
+  padding: 6.5rem 1.5rem 3.5rem;
+  background: var(--paper);
 }
 
 .heroContent {
-  position: relative;
-  z-index: 2;
-  max-width: 900px;
+  width: 100%;
+  max-width: 1100px;
   margin: 0 auto;
-  text-align: center;
 }
 
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 9999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #7dd3fc;
-  margin-bottom: 1.5rem;
-  backdrop-filter: blur(8px);
-}
-
-.pulseDot {
-  width: 8px;
-  height: 8px;
-  background-color: #10b981;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #10b981;
-  display: inline-block;
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--clay);
+  margin: 0 0 1.25rem;
 }
 
 .heroTitle {
-  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
   line-height: 1.1;
-  color: #f8fafc;
-  margin-bottom: 1rem;
+  color: var(--ink-1);
+  max-width: 15em;
+  margin: 0 0 1.5rem;
 }
 
 .heroSubtitle {
-  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
-  font-weight: 400;
-  color: #94a3b8;
-  max-width: 720px;
-  margin: 0 auto 2.5rem;
-  line-height: 1.6;
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  color: var(--ink-2);
+  max-width: 640px;
+  line-height: 1.7;
+  margin: 0 0 2.25rem;
 }
 
 .heroActions {
   display: flex;
-  gap: 14px;
-  justify-content: center;
+  gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 3.5rem;
 }
 
-.primaryBtn {
-  background: #0284c7;
-  color: #ffffff !important;
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 12px 28px;
-  border-radius: 10px;
+.primaryBtn,
+.secondaryBtn {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 11px 22px;
+  border-radius: 8px;
   text-decoration: none !important;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.primaryBtn {
+  background: var(--ink-1);
+  color: var(--paper) !important;
+  border: 1px solid var(--ink-1);
 }
 
 .primaryBtn:hover {
-  background: #0369a1;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.6);
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 .secondaryBtn {
-  background: rgba(15, 23, 42, 0.6);
-  color: #e2e8f0 !important;
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 12px 28px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  transition: all 0.2s ease;
+  background: transparent;
+  color: var(--ink-1) !important;
+  border: 1px solid var(--line);
 }
 
 .secondaryBtn:hover {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
+  border-color: var(--ink-3);
 }
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  max-width: 860px;
-  margin: 0 auto;
-  text-align: left;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  border-top: 1px solid var(--line);
 }
 
 .statCard {
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 18px 20px;
-  backdrop-filter: blur(10px);
+  padding: 1.25rem 1.5rem 0.5rem 0;
 }
 
 .statNumber {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #38bdf8;
-  margin-bottom: 4px;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--ink-1);
+  line-height: 1.2;
+  margin-bottom: 6px;
 }
 
 .statLabel {
   font-size: 0.88rem;
-  color: #94a3b8;
-  line-height: 1.4;
+  color: var(--ink-3);
+  line-height: 1.5;
 }
 
 /* Sections */
-.section {
-  padding: 5rem 1.5rem;
-  background-color: #070a12;
-}
-
+.section,
 .sectionAlt {
-  padding: 5rem 1.5rem;
-  background-color: #090d16;
+  padding: 5.5rem 1.5rem;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
 
 .sectionHeader {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 3.5rem;
+  max-width: 720px;
+  margin: 0 0 3rem;
 }
 
 .sectionPill {
-  display: inline-block;
+  display: block;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #38bdf8;
-  margin-bottom: 0.5rem;
+  color: var(--clay);
+  margin-bottom: 0.9rem;
 }
 
 .sectionTitle {
-  font-size: 2.3rem;
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 400;
+  color: var(--ink-1);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin-bottom: 0.9rem;
 }
 
 .sectionDesc {
   font-size: 1.05rem;
-  color: #94a3b8;
-  line-height: 1.6;
+  color: var(--ink-3);
+  line-height: 1.65;
+  margin: 0;
 }
 
 .card {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 32px;
-  backdrop-filter: blur(8px);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.card:hover {
-  border-color: rgba(56, 189, 248, 0.3);
-  transform: translateY(-3px);
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px;
 }
 
 .techTag {
   display: inline-block;
-  background: rgba(56, 189, 248, 0.08);
-  color: #7dd3fc;
-  padding: 5px 14px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+@media (max-width: 600px) {
+  .heroBanner {
+    padding-top: 4rem;
+  }
+
+  .card {
+    padding: 22px;
+  }
 }

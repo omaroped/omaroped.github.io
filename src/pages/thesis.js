@@ -10,9 +10,9 @@ import styles from './index.module.css';
 // The three-cube photos taken by hand after the last mission are deliberately
 // NOT used here: only robot results are shown.
 
-const text = { color: '#cbd5e1', lineHeight: '1.7', fontSize: '1rem' };
-const muted = { color: '#94a3b8', fontSize: '0.92rem' };
-const h3 = { fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: '0 0 12px' };
+const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
+const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
+const h3 = { fontSize: '1.25rem', fontWeight: 500, color: 'var(--ink-1)', margin: '0 0 12px' };
 const grid2 = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -54,8 +54,8 @@ function Figure({ src, alt, caption }) {
           style={{
             width: '100%',
             borderRadius: '12px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            background: '#0f172a',
+            border: '1px solid var(--line)',
+            background: 'var(--paper-raised)',
             display: 'block',
           }}
         />
@@ -79,12 +79,8 @@ function Block({ id, alt, pill, title, desc, children }) {
 function Hero() {
   return (
     <header className={styles.heroBanner} style={{ minHeight: '60vh' }}>
-      <div className={styles.glowSpotlight} />
       <div className={styles.heroContent}>
-        <div className={styles.statusBadge}>
-          <span className={styles.pulseDot} />
-          B.Sc. thesis · Hochschule Rhein-Waal, Kleve · submitted October 2026
-        </div>
+        <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · submitted October 2026</p>
         <h1 className={styles.heroTitle}>A mobile robot that stacks cubes on its own</h1>
         <p className={styles.heroSubtitle}>
           A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,
@@ -172,8 +168,8 @@ function DemoVideo() {
         style={{
           width: '100%',
           borderRadius: '12px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          background: '#0f172a',
+          border: '1px solid var(--line)',
+          background: 'var(--paper-raised)',
           display: 'block',
         }}
       />
@@ -290,18 +286,16 @@ function Pipeline() {
             <div style={{ display: 'flex', gap: '12px', alignItems: 'baseline', marginBottom: '8px' }}>
               <span
                 style={{
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  color: '#38bdf8',
-                  border: '1px solid rgba(56, 189, 248, 0.4)',
-                  borderRadius: '999px',
-                  padding: '2px 9px',
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: '1.35rem',
+                  lineHeight: 1,
+                  color: 'var(--clay)',
                   flexShrink: 0,
                 }}
               >
                 {s.n}
               </span>
-              <span style={{ fontWeight: 600, color: '#f8fafc' }}>{s.title}</span>
+              <span style={{ fontWeight: 500, color: 'var(--ink-1)' }}>{s.title}</span>
             </div>
             <p style={{ ...muted, margin: 0, lineHeight: '1.65' }}>{s.body}</p>
           </div>
@@ -364,19 +358,19 @@ function Calibration() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
           <thead>
             <tr>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px', whiteSpace: 'nowrap' }}>What</th>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px' }}>The gap</th>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px' }}>What it took to find and fix</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>What</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>The gap</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>What it took to find and fix</th>
             </tr>
           </thead>
           <tbody>
             {CALIBRATIONS.map(([what, gap, fix]) => (
-              <tr key={what} style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                <td style={{ padding: '12px', color: '#38bdf8', fontWeight: 600, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+              <tr key={what} style={{ borderTop: '1px solid var(--line)' }}>
+                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
                   {what}
                 </td>
-                <td style={{ padding: '12px', color: '#cbd5e1', verticalAlign: 'top' }}>{gap}</td>
-                <td style={{ padding: '12px', color: '#94a3b8', verticalAlign: 'top', lineHeight: '1.6' }}>{fix}</td>
+                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{gap}</td>
+                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{fix}</td>
               </tr>
             ))}
           </tbody>
@@ -414,19 +408,19 @@ function Results() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
           <thead>
             <tr>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px' }}>Setup</th>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px', whiteSpace: 'nowrap' }}>Full stacks</th>
-              <th style={{ textAlign: 'left', color: '#f8fafc', padding: '12px' }}>Notes</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Setup</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>Full stacks</th>
+              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Notes</th>
             </tr>
           </thead>
           <tbody>
             {RESULTS.map(([setup, score, note]) => (
-              <tr key={setup} style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                <td style={{ padding: '12px', color: '#cbd5e1', verticalAlign: 'top' }}>{setup}</td>
-                <td style={{ padding: '12px', color: '#38bdf8', fontWeight: 700, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+              <tr key={setup} style={{ borderTop: '1px solid var(--line)' }}>
+                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{setup}</td>
+                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
                   {score}
                 </td>
-                <td style={{ padding: '12px', color: '#94a3b8', verticalAlign: 'top', lineHeight: '1.6' }}>{note}</td>
+                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{note}</td>
               </tr>
             ))}
           </tbody>

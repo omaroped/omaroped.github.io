@@ -1,30 +1,87 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * Site-wide palette and type. One warm dark paper, ivory ink in three
+ * strengths, hairlines instead of shadows, and a single clay accent.
+ * The site is dark only (see colorMode in docusaurus.config.js).
  */
 
-/* You can override the default Infima variables here. */
-:root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+:root,
+[data-theme='dark'] {
+  --paper: #1a1918;
+  --paper-raised: #201f1d;
+  --line: #34322e;
+  --ink-1: #ede9de;
+  --ink-2: #c9c4b8;
+  --ink-3: #9a958b;
+  --clay: #c96f4a;
+  --clay-light: #d98463;
+
+  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --ifm-background-color: var(--paper);
+  --ifm-background-surface-color: var(--paper);
+  --ifm-font-color-base: var(--ink-2);
+  --ifm-heading-color: var(--ink-1);
+  --ifm-font-family-base: var(--font-sans);
+  --ifm-heading-font-family: var(--font-serif);
+  --ifm-heading-font-weight: 500;
+  --ifm-font-family-monospace: var(--font-mono);
+
+  --ifm-color-primary: #c96f4a;
+  --ifm-color-primary-dark: #bd6440;
+  --ifm-color-primary-darker: #b25e3c;
+  --ifm-color-primary-darkest: #934d31;
+  --ifm-color-primary-light: #d0805f;
+  --ifm-color-primary-lighter: #d38868;
+  --ifm-color-primary-lightest: #dca085;
+  --ifm-link-color: var(--clay-light);
+  --ifm-link-hover-color: var(--ink-1);
+
+  --ifm-navbar-background-color: var(--paper);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--ink-3);
+  --ifm-navbar-link-hover-color: var(--ink-1);
+  --ifm-footer-background-color: var(--paper);
+  --ifm-footer-color: var(--ink-3);
+  --ifm-toc-border-color: var(--line);
+  --ifm-hr-background-color: var(--line);
+  --ifm-table-border-color: var(--line);
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
-[data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+strong {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--ink-1);
+}
+
+.navbar__link {
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.navbar__link--active {
+  color: var(--ink-1);
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
 }
