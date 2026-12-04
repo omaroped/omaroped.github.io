@@ -2,11 +2,41 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import HeroSlideshow from '../components/HeroSlideshow';
 import styles from './index.module.css';
 
 // Project showcase for the NanoSen practical semester. Every statement is
 // backed by the internship report, the app documentation or the firmware
 // source in ../../../documents/internship_nanosen. No company code is shown.
+
+// Hardware first, then the app; captions match the figures further down.
+const heroSlides = [
+  {
+    src: '/img/nanosen/insole-sensors.jpg',
+    alt: 'Insole with force sensors',
+    caption: 'Insole with the force sensors',
+  },
+  {
+    src: '/img/nanosen/insole-wiring.jpg',
+    alt: 'Hand-soldered wiring of the insole',
+    caption: 'Hand-soldered wiring',
+  },
+  {
+    src: '/img/nanosen/prototype-wireless.jpg',
+    alt: 'Wireless prototype with ESP32 and LiPo battery',
+    caption: 'Wireless prototype: ESP32 and LiPo battery',
+  },
+  {
+    src: '/img/nanosen/app-heatmap.jpg',
+    alt: '2D pressure heatmap of the insole',
+    caption: 'The app: 2D pressure heatmap',
+  },
+  {
+    src: '/img/nanosen/app-3d-mesh.jpg',
+    alt: '3D deformation view of the insole',
+    caption: 'The app: 3D deformation view',
+  },
+];
 
 const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
 const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
@@ -78,23 +108,28 @@ function Hero() {
   return (
     <header className={styles.heroBanner} style={{ minHeight: '60vh' }}>
       <div className={styles.heroContent}>
-        <p className={styles.eyebrow}>Practical semester · NanoSen GmbH, Chemnitz · Sep 2025 – Jan 2026</p>
-        <h1 className={styles.heroTitle}>Smart insole: from sensor to screen</h1>
-        <p className={styles.heroSubtitle}>
-          NanoSen builds force-sensing insoles for medical use. Over five months I worked on the whole chain:
-          a hand-built wireless prototype, ESP32 firmware in C, and a Python desktop app that shows foot
-          pressure live in 2D and 3D.
-        </p>
-        <div className={styles.heroActions}>
-          <a className={styles.primaryBtn} href="#hardware">
-            See the hardware
-          </a>
-          <a className={styles.secondaryBtn} href="#app">
-            See the app
-          </a>
-          <Link className={styles.secondaryBtn} to="/#experience">
-            Back to portfolio
-          </Link>
+        <div className={styles.heroSplit}>
+          <div>
+            <p className={styles.eyebrow}>Practical semester · NanoSen GmbH, Chemnitz · Sep 2025 – Jan 2026</p>
+            <h1 className={styles.heroTitle}>Smart insole: from sensor to screen</h1>
+            <p className={styles.heroSubtitle}>
+              NanoSen builds force-sensing insoles for medical use. Over five months I worked on the whole
+              chain: a hand-built wireless prototype, ESP32 firmware in C, and a Python desktop app that shows
+              foot pressure live in 2D and 3D.
+            </p>
+            <div className={styles.heroActions}>
+              <a className={styles.primaryBtn} href="#hardware">
+                See the hardware
+              </a>
+              <a className={styles.secondaryBtn} href="#app">
+                See the app
+              </a>
+              <Link className={styles.secondaryBtn} to="/#experience">
+                Back to portfolio
+              </Link>
+            </div>
+          </div>
+          <HeroSlideshow slides={heroSlides} ratio="16 / 10" />
         </div>
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>

@@ -2,6 +2,7 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import HeroSlideshow from '../components/HeroSlideshow';
 import styles from './index.module.css';
 
 // Project showcase for the bachelor thesis. Every number here is taken from the
@@ -9,6 +10,35 @@ import styles from './index.module.css';
 // batches, or the hardware calibration register. Nothing is estimated.
 // The three-cube photos taken by hand after the last mission are deliberately
 // NOT used here: only robot results are shown.
+
+// One mission in order; captions shortened from the figures further down.
+const heroSlides = [
+  {
+    src: '/img/thesis/pick-full-view.jpg',
+    alt: 'The robot at the pick table with its arm reaching down for a cube',
+    caption: 'Tracked base, 6-DoF arm, depth camera and compute, all onboard',
+  },
+  {
+    src: '/img/thesis/pick-centred.jpg',
+    alt: 'The gripper closed on a cube at the pick table',
+    caption: 'The cube sits centred between the fingers',
+  },
+  {
+    src: '/img/thesis/carry.jpg',
+    alt: 'The robot driving between the tables with the arm folded up',
+    caption: 'Arm folded up, carrying the cube to the place table',
+  },
+  {
+    src: '/img/thesis/table-b-two-cubes.jpg',
+    alt: 'The arm hovering over the place table before releasing a cube',
+    caption: 'The hover pose, where the alignment is checked before the fingers open',
+  },
+  {
+    src: '/img/thesis/place-cube2.jpg',
+    alt: 'The arm placing the second cube on top of the first on the place table',
+    caption: 'Placing the second cube on the first, about 1 mm back from centre',
+  },
+];
 
 const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
 const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
@@ -80,24 +110,29 @@ function Hero() {
   return (
     <header className={styles.heroBanner} style={{ minHeight: '60vh' }}>
       <div className={styles.heroContent}>
-        <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · submitted October 2026</p>
-        <h1 className={styles.heroTitle}>A mobile robot that stacks cubes on its own</h1>
-        <p className={styles.heroSubtitle}>
-          A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,
-          picks it up, carries it to a second table and stacks it &mdash; three times, without a person in the
-          loop. I built the whole pipeline in ROS&nbsp;2, evaluated it in Gazebo, and then moved it onto the
-          real robot and measured what the simulation had got wrong.
-        </p>
-        <div className={styles.heroActions}>
-          <a className={styles.primaryBtn} href="#pipeline">
-            How it works
-          </a>
-          <a className={styles.secondaryBtn} href="#results">
-            Results
-          </a>
-          <Link className={styles.secondaryBtn} to="/">
-            Back to portfolio
-          </Link>
+        <div className={styles.heroSplit}>
+          <div>
+            <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · submitted October 2026</p>
+            <h1 className={styles.heroTitle}>A mobile robot that stacks cubes on its own</h1>
+            <p className={styles.heroSubtitle}>
+              A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,
+              picks it up, carries it to a second table and stacks it &mdash; three times, without a person in
+              the loop. I built the whole pipeline in ROS&nbsp;2, evaluated it in Gazebo, and then moved it onto
+              the real robot and measured what the simulation had got wrong.
+            </p>
+            <div className={styles.heroActions}>
+              <a className={styles.primaryBtn} href="#pipeline">
+                How it works
+              </a>
+              <a className={styles.secondaryBtn} href="#results">
+                Results
+              </a>
+              <Link className={styles.secondaryBtn} to="/">
+                Back to portfolio
+              </Link>
+            </div>
+          </div>
+          <HeroSlideshow slides={heroSlides} ratio="4 / 5" maxWidth="440px" />
         </div>
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>

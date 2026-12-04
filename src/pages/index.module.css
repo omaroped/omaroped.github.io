@@ -80,6 +80,30 @@
   border-color: var(--ink-3);
 }
 
+/* Hero with text on the left and photos on the right (thesis, NanoSen). */
+.heroSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  margin-bottom: 3.5rem;
+}
+
+.heroSplit .heroTitle {
+  font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+}
+
+.heroSplit .heroActions {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .heroSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

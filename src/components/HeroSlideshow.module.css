@@ -1,0 +1,116 @@
+.slideshow {
+  width: 100%;
+  margin: 0;
+  justify-self: end;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.active {
+  opacity: 1;
+}
+
+/* Slow push-in on the photo being shown; the outgoing photo keeps its zoom
+   while it fades, then resets once it is invisible. */
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition: opacity 1.2s ease, transform 0s linear 1.2s;
+  }
+
+  .active {
+    transform: scale(1.06);
+    transition: opacity 1.2s ease, transform 7s ease-out;
+  }
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The visible hairline sits in the middle of a taller click target. */
+.segment::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.fill {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  height: 2px;
+  width: 100%;
+  border-radius: 1px;
+  background: var(--clay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .filling {
+    animation-name: fill;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.caption {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+  min-height: 3em;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--clay);
+  margin-right: 10px;
+}
+
+@media (max-width: 900px) {
+  .slideshow {
+    justify-self: start;
+  }
+}
