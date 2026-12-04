@@ -164,9 +164,11 @@ function DemoVideo() {
         src={src}
         poster={poster}
         controls
+        autoPlay
+        loop
         muted
         playsInline
-        preload="none"
+        preload="auto"
         style={{
           width: '100%',
           borderRadius: '12px',
