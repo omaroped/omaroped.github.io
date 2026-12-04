@@ -112,7 +112,7 @@ function Hero() {
       <div className={styles.heroContent}>
         <div className={styles.heroSplit}>
           <div>
-            <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · submitted October 2026</p>
+            <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · graduated 2026</p>
             <h1 className={styles.heroTitle}>A mobile robot that stacks cubes on its own</h1>
             <p className={styles.heroSubtitle}>
               A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,

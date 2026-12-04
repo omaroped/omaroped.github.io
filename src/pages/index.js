@@ -87,7 +87,7 @@ function ThesisSection() {
         <SectionHeader
           pill="Bachelor thesis"
           title="Autonomous mobile manipulation"
-          desc="Hochschule Rhein-Waal, submitted October 2026. A mobile robot that picks up cubes and stacks them on a second table, on its own."
+          desc="Hochschule Rhein-Waal, graduated 2026. A mobile robot that picks up cubes and stacks them on a second table, on its own."
         />
         <div
           style={{
