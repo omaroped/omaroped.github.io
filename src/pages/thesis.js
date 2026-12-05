@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '../components/HeroSlideshow';
 import PipelineScrolly from '../components/PipelineScrolly';
+import Key from '../components/Key';
 import StackChart from '../components/StackChart';
 import styles from './index.module.css';
 
@@ -119,7 +120,7 @@ function Hero() {
             <p className={styles.heroSubtitle}>
               A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,
               picks it up, carries it to a second table and stacks it &mdash; three times, without a person in
-              the loop. I built the whole pipeline in ROS&nbsp;2, evaluated it in Gazebo, and then moved it onto
+              the loop. I built the whole pipeline in <Key>ROS&nbsp;2</Key>, evaluated it in <Key>Gazebo</Key>, and then moved it onto
               the real robot and measured what the simulation had got wrong.
             </p>
             <div className={styles.heroActions}>
@@ -262,43 +263,43 @@ const STAGES = [
     n: '1',
     title: 'Drive to the station',
     body:
-      'Nav2 brings the base to a waypoint in front of the table. It got there every time, in simulation and on the robot, but often more than 10° off the station heading — nowhere near good enough for a grasp.',
+      '**Nav2** brings the base to a waypoint in front of the table. It got there every time, in simulation and on the robot, but often more than 10° off the station heading — nowhere near good enough for a grasp.',
   },
   {
     n: '2',
     title: 'Turn, centre, square',
     body:
-      'Three short corrections after Nav2 fix that: turn to the station heading, shift sideways until the cube is centred, then square the base to the table edge using the laser scan. In the main simulation batch this left the base less than 1° from the station heading on average.',
+      'Three short corrections after Nav2 fix that: turn to the station heading, shift sideways until the cube is centred, then square the base to the table edge using the **laser scan**. In the main simulation batch this left the base less than 1° from the station heading on average.',
   },
   {
     n: '3',
     title: 'Find the cube twice',
     body:
-      'An HSV colour filter plus the depth image gives the cube pose. The far reading is only used to drive closer, because the real camera’s range error grows with distance; a second reading from close range sets the actual grasp.',
+      'An **HSV colour filter** plus the **depth image** gives the cube pose. The far reading is only used to drive closer, because the real camera’s range error grows with distance; a second reading from close range sets the actual grasp.',
   },
   {
     n: '4',
     title: 'Dock blind',
     body:
-      'The last stretch runs on wheel odometry with the camera out of range. A bumper guard built from the laser scan stops the base if anything comes within 72 mm ahead — it fired 4–6 mm before contact in the first trial series.',
+      'The last stretch runs on **wheel odometry** with the camera out of range. A **bumper guard** built from the laser scan stops the base if anything comes within 72 mm ahead — it fired 4–6 mm before contact in the first trial series.',
   },
   {
     n: '5',
     title: 'Grasp and check',
     body:
-      'A top-down grasp planned with MoveIt 2. The gripper has no force sensor, so the grip is verified from the motor readback: 0 means it closed on air, 37 means it is holding a 24.7 mm cube. The value is only read after a 50 mm lift, because it drifts between 39 and 65 while the fingers are still settling.',
+      'A top-down grasp planned with **MoveIt 2**. The gripper has no force sensor, so the grip is verified from the **motor readback**: 0 means it closed on air, 37 means it is holding a 24.7 mm cube. The value is only read after a 50 mm lift, because it drifts between 39 and 65 while the fingers are still settling.',
   },
   {
     n: '6',
     title: 'Carry and dock on the tag',
     body:
-      'The arm folds up and the base drives to the place table, where an AprilTag on the table front gives a dock pose that does not depend on how well the map is localised.',
+      'The arm folds up and the base drives to the place table, where an **AprilTag** on the table front gives a dock pose that does not depend on how well the map is localised.',
   },
   {
     n: '7',
     title: 'Hover, then place',
     body:
-      'The arm moves to a hover pose above the target first, so the alignment can be checked before the fingers open, then lowers the cube onto the stack and releases.',
+      'The arm moves to a **hover pose** above the target first, so the alignment can be checked before the fingers open, then lowers the cube onto the stack and releases.',
   },
 ];
 
@@ -563,10 +564,10 @@ function Takeaways() {
         <div className={styles.card}>
           <h3 style={h3}>Technical</h3>
           <ul style={{ ...text, paddingLeft: '20px', margin: 0 }}>
-            <li>A full ROS 2 stack: navigation, perception, motion planning and the glue between them.</li>
-            <li>Reading a physical limit out of a datasheet and letting it drive the architecture.</li>
-            <li>Writing a second, separate program for the real robot, because the simulation one used ground truth only the simulator has.</li>
-            <li>Reporting a 7-of-10 result as 7 of 10, with its confidence interval.</li>
+            <li>A full <Key>ROS 2</Key> stack: <Key>navigation</Key>, <Key>perception</Key>, <Key>motion planning</Key> and the glue between them.</li>
+            <li>Reading a physical limit out of a <Key>datasheet</Key> and letting it drive the architecture.</li>
+            <li>Writing a second, separate program for the real robot, because the simulation one used <Key>ground truth</Key> only the simulator has.</li>
+            <li>Reporting a 7-of-10 result as 7 of 10, with its <Key>confidence interval</Key>.</li>
           </ul>
         </div>
       </div>

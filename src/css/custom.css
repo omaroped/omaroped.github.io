@@ -100,3 +100,41 @@ strong {
     transform: none;
   }
 }
+
+/* Key skill words (src/components/Key.js): a clay underline sweeps in and the
+   word glows once when it scrolls into view, then keeps a soft glow. */
+mark.kw {
+  background: linear-gradient(var(--clay), var(--clay)) no-repeat 0 100% / 100% 1.5px;
+  color: var(--ink-1);
+  padding: 0 0.08em;
+  border-radius: 0;
+  text-shadow: 0 0 10px rgba(201, 111, 74, 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  mark.kw {
+    background-size: 0% 1.5px;
+    color: inherit;
+    text-shadow: none;
+    transition: background-size 0.6s cubic-bezier(0.6, 0, 0.2, 1), color 0.4s ease;
+    transition-delay: var(--kw-delay, 0ms);
+  }
+
+  mark.kw.kw-on {
+    background-size: 100% 1.5px;
+    color: var(--ink-1);
+    animation: kw-glow 1.6s ease-out var(--kw-delay, 0ms) both;
+  }
+}
+
+@keyframes kw-glow {
+  0% {
+    text-shadow: none;
+  }
+  35% {
+    text-shadow: 0 0 6px rgba(201, 111, 74, 0.9), 0 0 18px rgba(201, 111, 74, 0.6);
+  }
+  100% {
+    text-shadow: 0 0 10px rgba(201, 111, 74, 0.35);
+  }
+}

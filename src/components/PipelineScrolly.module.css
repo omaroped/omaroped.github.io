@@ -167,7 +167,6 @@
 /* Motion: the robot drives and turns, the arm reaches, routes draw themselves.
    Visitors who ask for reduced motion get each stage's end state at once. */
 @media (prefers-reduced-motion: no-preference) {
-  .robot,
   .arm,
   .tip {
     transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);

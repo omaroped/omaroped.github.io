@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './PipelineScrolly.module.css';
+import { withKeys } from './Key';
 
 // The seven pipeline stages as a scrolling story. A top-down line drawing of the
 // two tables and the robot stays in view on the left; the stage in the middle of
@@ -9,7 +10,7 @@ import styles from './PipelineScrolly.module.css';
 // Robot pose per stage in drawing units: centre x, centre y, heading in degrees
 // (0 = facing the tables), and arm length from the arm base.
 const POSES = {
-  1: { x: 118, y: 150, r: 14, arm: 12 },
+  1: { x: 128, y: 150, r: 14, arm: 12 },
   2: { x: 110, y: 150, r: 0, arm: 12 },
   3: { x: 110, y: 150, r: 0, arm: 12 },
   4: { x: 110, y: 98, r: 0, arm: 12 },
@@ -19,6 +20,58 @@ const POSES = {
 };
 
 const ARM_BASE = -8;
+const AISLE_Y = 150; // the robot backs out to this line before driving to the other table
+const DRIVE_SPEED = 110; // drawing units per second
+const TURN_SPEED = 130; // degrees per second
+const PAUSE_MS = 120;
+
+// A tracked base cannot slide sideways, so every move is planned the way the
+// real robot does it: turn on the spot, drive straight (forward or in reverse,
+// whichever needs the smaller turn), then turn to the final heading.
+function wrap(deg) {
+  return ((((deg + 180) % 360) + 360) % 360) - 180;
+}
+
+function planMoves(from, to) {
+  const via = [];
+  if (Math.abs(from.x - to.x) > 60) {
+    if (from.y < AISLE_Y) via.push({ x: from.x, y: AISLE_Y });
+    via.push({ x: to.x, y: AISLE_Y });
+  }
+  via.push({ x: to.x, y: to.y });
+
+  const moves = [];
+  let cur = { ...from };
+  const turnTo = (r) => {
+    const d = wrap(r - cur.r);
+    if (Math.abs(d) < 0.5) return;
+    moves.push({ type: 'turn', from: cur.r, to: cur.r + d, ms: (Math.abs(d) / TURN_SPEED) * 1000 });
+    cur = { ...cur, r: cur.r + d };
+  };
+  via.forEach((p) => {
+    const dx = p.x - cur.x;
+    const dy = p.y - cur.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.5) return;
+    const bearing = (Math.atan2(dx, -dy) * 180) / Math.PI;
+    const reverse = Math.abs(wrap(bearing - cur.r)) > 90;
+    turnTo(reverse ? bearing + 180 : bearing);
+    moves.push({ type: 'drive', from: { x: cur.x, y: cur.y }, to: { x: p.x, y: p.y }, ms: (dist / DRIVE_SPEED) * 1000 });
+    cur = { ...cur, x: p.x, y: p.y };
+  });
+  turnTo(to.r);
+  return moves;
+}
+
+function ease(t) {
+  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+}
+
+function poseAt(move, t) {
+  const k = ease(t);
+  if (move.type === 'turn') return { r: move.from + (move.to - move.from) * k };
+  return { x: move.from.x + (move.to.x - move.from.x) * k, y: move.from.y + (move.to.y - move.from.y) * k };
+}
 const CUBE = 14;
 
 function cls(...names) {
@@ -28,6 +81,41 @@ function cls(...names) {
 function Plan({ stage }) {
   const pose = POSES[stage];
   const tip = ARM_BASE - pose.arm;
+  const robotRef = useRef(null);
+  const current = useRef({ x: POSES[1].x, y: POSES[1].y, r: POSES[1].r });
+
+  // Drive the robot to the pose of the active stage, frame by frame, starting
+  // from wherever it is now (also halfway through an earlier move).
+  useEffect(() => {
+    const el = robotRef.current;
+    const apply = (p) => el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.r})`);
+    const target = POSES[stage];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      current.current = { x: target.x, y: target.y, r: target.r };
+      apply(current.current);
+      return undefined;
+    }
+    const moves = planMoves(current.current, target);
+    let frame = 0;
+    let index = 0;
+    let start = null;
+    const step = (now) => {
+      if (index >= moves.length) return;
+      if (start === null) start = now;
+      const move = moves[index];
+      const t = Math.max(0, Math.min(1, (now - start) / move.ms));
+      current.current = { ...current.current, ...poseAt(move, t) };
+      apply(current.current);
+      if (t >= 1) {
+        index += 1;
+        start = now + PAUSE_MS;
+      }
+      frame = window.requestAnimationFrame(step);
+    };
+    apply(current.current);
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [stage]);
   const holding = stage === 5 || stage === 6 || stage === 7;
   const placed = stage === 7;
   return (
@@ -48,7 +136,7 @@ function Plan({ stage }) {
       <circle className={cls(styles.hover, placed && styles.hoverOn)} cx="320" cy="44" r="15" />
 
       {/* Stage 1: the Nav2 route and the station waypoint with its heading. */}
-      <path className={cls(styles.route, stage === 1 && styles.drawn)} d="M 300 266 C 250 262 160 230 118 150" pathLength="1" />
+      <path className={cls(styles.route, stage === 1 && styles.drawn)} d="M 300 266 C 250 262 160 230 128 150" pathLength="1" />
       <g className={cls(styles.fade, stage <= 2 && styles.on)}>
         <circle className={styles.waypoint} cx="110" cy="150" r="3" />
         <line className={styles.heading} x1="110" y1="150" x2="110" y2="112" />
@@ -67,10 +155,10 @@ function Plan({ stage }) {
         <line className={styles.ray} x1="110" y1="36" x2="110" y2="64" />
       </g>
       {/* Stage 6: the drive from table A to table B. */}
-      <path className={cls(styles.route, stage === 6 && styles.drawn)} d="M 110 98 C 130 210 300 210 320 98" pathLength="1" />
+      <path className={cls(styles.route, stage === 6 && styles.drawn)} d="M 110 98 L 110 150 L 320 150 L 320 98" pathLength="1" />
 
       {/* The robot. Drawn around its centre, facing up; the group moves and turns. */}
-      <g className={styles.robot} style={{ transform: `translate(${pose.x}px, ${pose.y}px) rotate(${pose.r}deg)` }}>
+      <g ref={robotRef} className={styles.robot} transform={`translate(${POSES[1].x} ${POSES[1].y}) rotate(${POSES[1].r})`}>
         <polygon className={cls(styles.cone, (stage === 3 || stage === 6) && styles.on)} points="-6,-28 -34,-102 34,-102 6,-28" />
         <path className={cls(styles.guard, stage === 4 && styles.on)} d="M -22 -33 Q 0 -41 22 -33" />
         <rect className={styles.track} x="-24" y="-26" width="5" height="52" rx="2" />
@@ -139,7 +227,7 @@ export default function PipelineScrolly({ stages }) {
               <span className={styles.num}>{s.n}</span>
               <span className={styles.title}>{s.title}</span>
             </button>
-            <p className={styles.body}>{s.body}</p>
+            <p className={styles.body}>{withKeys(s.body)}</p>
           </li>
         ))}
       </ol>

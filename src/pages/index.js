@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import StackingRobot from '../components/StackingRobot';
+import Key from '../components/Key';
 import styles from './index.module.css';
 
 // Every statement on this page is backed by the bachelor thesis, the NanoSen
@@ -101,7 +102,7 @@ function ThesisSection() {
             <p style={{ ...text, marginTop: 0 }}>
               An AgileX LIMO PRO base with a myCobot 280 arm drives to a table, finds a cube with its depth
               camera, picks it up, carries it to a second table and stacks it &mdash; three times, with nobody
-              in the loop. I built the pipeline in ROS 2 with Nav2 and MoveIt 2, evaluated it in Gazebo, then
+              in the loop. I built the pipeline in <Key>ROS 2</Key> with <Key>Nav2</Key> and <Key>MoveIt 2</Key>, evaluated it in <Key>Gazebo</Key>, then
               moved it onto the real robot.
             </p>
             <p style={{ ...text, marginBottom: '16px' }}>

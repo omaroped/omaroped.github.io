@@ -6,6 +6,7 @@ import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 // motion, or before this script runs, so the page still reads without JS.
 
 let observer = null;
+let keyObserver = null;
 let scrollPending = false;
 
 // A jump to an anchor can skip past hidden items without them ever crossing the
@@ -55,6 +56,18 @@ export function onRouteDidUpdate() {
     { rootMargin: '0px 0px -8% 0px' },
   );
 
+  if (keyObserver) keyObserver.disconnect();
+  keyObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('kw-on');
+        keyObserver.unobserve(entry.target);
+      });
+    },
+    { rootMargin: '0px 0px -15% 0px' },
+  );
+
   targets().forEach(([el, i]) => {
     if (el.classList.contains('rv-in')) return;
     if (!el.classList.contains('rv')) {
@@ -64,6 +77,13 @@ export function onRouteDidUpdate() {
       el.classList.add('rv');
     }
     observer.observe(el);
+  });
+
+  // Key words light up one after another inside each paragraph.
+  document.querySelectorAll('mark.kw:not(.kw-on)').forEach((el) => {
+    const siblings = Array.from(el.parentElement.querySelectorAll(':scope > mark.kw'));
+    el.style.setProperty('--kw-delay', `${300 + siblings.indexOf(el) * 220}ms`);
+    keyObserver.observe(el);
   });
 
   window.removeEventListener('scroll', onScroll);
