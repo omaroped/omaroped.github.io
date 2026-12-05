@@ -1,7 +1,7 @@
 import React from 'react';
 
-// A key skill word in running text. When it scrolls into view a clay line sweeps
-// under it and it glows once (src/clientModules/reveal.js adds "kw-on").
+// A key skill word in running text. When it scrolls into view it turns neon
+// orange with a small bounce (src/clientModules/reveal.js adds "kw-on").
 export default function Key({ children }) {
   return <mark className="kw">{children}</mark>;
 }

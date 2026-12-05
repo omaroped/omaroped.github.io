@@ -65,7 +65,7 @@ export function onRouteDidUpdate() {
         keyObserver.unobserve(entry.target);
       });
     },
-    { rootMargin: '0px 0px -15% 0px' },
+    { rootMargin: '0px 0px -4% 0px' },
   );
 
   targets().forEach(([el, i]) => {
