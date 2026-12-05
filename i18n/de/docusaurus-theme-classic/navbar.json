@@ -1,0 +1,30 @@
+{
+  "title": {
+    "message": "Omar Alobaid",
+    "description": "The title in the navbar"
+  },
+  "item.label.Thesis": {
+    "message": "Bachelorarbeit",
+    "description": "Navbar item with label Thesis"
+  },
+  "item.label.NanoSen": {
+    "message": "NanoSen",
+    "description": "Navbar item with label NanoSen"
+  },
+  "item.label.Experience": {
+    "message": "Erfahrung",
+    "description": "Navbar item with label Experience"
+  },
+  "item.label.Skills": {
+    "message": "Kenntnisse",
+    "description": "Navbar item with label Skills"
+  },
+  "item.label.Contact": {
+    "message": "Kontakt",
+    "description": "Navbar item with label Contact"
+  },
+  "item.label.GitHub": {
+    "message": "GitHub",
+    "description": "Navbar item with label GitHub"
+  }
+}

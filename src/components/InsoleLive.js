@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './InsoleLive.module.css';
+import useGerman from './useGerman';
 
 // A live-looking view of the NanoSen app: the 2D pressure heatmap and the 3D
 // mesh, driven by a simulated walking step (heel first, then midfoot, ball and
@@ -300,27 +301,29 @@ function drawMesh(canvas, mesh, forces, azimuthDeg) {
   });
 }
 
+// [start of the phase within the step, English name, German name]
 const PHASES = [
-  [0.0, 'Heel strike'],
-  [0.22, 'Midfoot'],
-  [0.48, 'Ball of the foot'],
-  [0.63, 'Toe-off'],
-  [0.78, 'Swing'],
+  [0.0, 'Heel strike', 'Fersenaufsatz'],
+  [0.22, 'Midfoot', 'Mittelfuß'],
+  [0.48, 'Ball of the foot', 'Fußballen'],
+  [0.63, 'Toe-off', 'Abstoßen'],
+  [0.78, 'Swing', 'Schwungphase'],
 ];
 
-function phaseName(phase) {
-  let name = PHASES[0][1];
-  PHASES.forEach(([start, label]) => {
-    if (phase >= start) name = label;
+function phaseIndex(phase) {
+  let index = 0;
+  PHASES.forEach(([start], i) => {
+    if (phase >= start) index = i;
   });
-  return name;
+  return index;
 }
 
 export default function InsoleLive() {
+  const de = useGerman();
   const heatRef = useRef(null);
   const meshRef = useRef(null);
   const wrapRef = useRef(null);
-  const [phase, setPhase] = useState('Heel strike');
+  const [phase, setPhase] = useState(0);
 
   useEffect(() => {
     const cells = buildHeatmap();
@@ -334,7 +337,7 @@ export default function InsoleLive() {
     let frame = 0;
     let running = false;
     let start = null;
-    let lastLabel = '';
+    let lastPhase = 0;
     const render = (t) => {
       // The canvases are gone once the page is left; a late frame has nothing to draw.
       if (!heatRef.current || !meshRef.current) return;
@@ -342,10 +345,10 @@ export default function InsoleLive() {
       const forces = forcesAt(p);
       drawHeatmap(heatRef.current, buffer, cells, forces);
       drawMesh(meshRef.current, mesh, forces, 38 + Math.sin((t / 9000) * Math.PI * 2) * 14);
-      const label = phaseName(p);
-      if (label !== lastLabel) {
-        lastLabel = label;
-        setPhase(label);
+      const index = phaseIndex(p);
+      if (index !== lastPhase) {
+        lastPhase = index;
+        setPhase(index);
       }
     };
     const loop = (now) => {
@@ -384,29 +387,30 @@ export default function InsoleLive() {
     <figure ref={wrapRef} className={styles.wrap}>
       <div className={styles.bar}>
         <span className={styles.dot} />
-        <span className={styles.title}>Live view</span>
+        <span className={styles.title}>{de ? 'Live-Ansicht' : 'Live view'}</span>
         <span className={styles.phase} aria-live="off">
-          {phase}
+          {PHASES[phase][de ? 2 : 1]}
         </span>
       </div>
       <div className={styles.views}>
         <div className={styles.view}>
-          <canvas ref={heatRef} className={styles.heat} role="img" aria-label="2D pressure heatmap of the insole during one step" />
-          <span className={styles.viewLabel}>2D heatmap</span>
+          <canvas ref={heatRef} className={styles.heat} role="img" aria-label={de ? '2D-Druck-Heatmap der Sohle während eines Schritts' : '2D pressure heatmap of the insole during one step'} />
+          <span className={styles.viewLabel}>{de ? '2D-Heatmap' : '2D heatmap'}</span>
         </div>
         <div className={styles.view}>
-          <canvas ref={meshRef} className={styles.mesh} role="img" aria-label="3D mesh of the insole, raised where the load is" />
-          <span className={styles.viewLabel}>3D mesh</span>
+          <canvas ref={meshRef} className={styles.mesh} role="img" aria-label={de ? '3D-Mesh der Sohle, angehoben, wo die Last liegt' : '3D mesh of the insole, raised where the load is'} />
+          <span className={styles.viewLabel}>{de ? '3D-Mesh' : '3D mesh'}</span>
         </div>
         <div className={styles.scale} aria-hidden="true">
-          <span>high</span>
+          <span>{de ? 'hoch' : 'high'}</span>
           <i className={styles.ramp} />
-          <span>low</span>
+          <span>{de ? 'niedrig' : 'low'}</span>
         </div>
       </div>
       <figcaption className={styles.caption}>
-        Animation of one simulated step, drawn the way the app draws live data: same sensor layout, Gaussian
-        spread and mesh. Not recorded data.
+        {de
+          ? 'Animation eines simulierten Schritts, gezeichnet so, wie die App Live-Daten zeichnet: gleiche Sensoranordnung, gleiche Gauß-Verteilung und gleiches Mesh. Keine aufgezeichneten Daten.'
+          : 'Animation of one simulated step, drawn the way the app draws live data: same sensor layout, Gaussian spread and mesh. Not recorded data.'}
       </figcaption>
     </figure>
   );

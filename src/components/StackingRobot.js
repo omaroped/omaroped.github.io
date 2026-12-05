@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import styles from './StackingRobot.module.css';
+import useGerman from './useGerman';
 
 // Line drawing of the thesis task: the robot carries three cubes, one per
 // trip, from the pick table on the left to a stack on the right, then waits
@@ -38,6 +39,7 @@ function stateAt(ms) {
 const TICKS = Array.from({ length: 49 }, (_, i) => 14 + i * 14);
 
 export default function StackingRobot() {
+  const de = useGerman();
   const svgRef = useRef(null);
   const robotRef = useRef(null);
   const carryRef = useRef(null);
@@ -90,7 +92,11 @@ export default function StackingRobot() {
       className={styles.scene}
       viewBox="0 106 700 96"
       role="img"
-      aria-label="Line drawing of the robot carrying three cubes, one at a time, from the pick table to a stack"
+      aria-label={
+        de
+          ? 'Strichzeichnung: der Roboter trägt drei Würfel nacheinander vom Aufnahmetisch zu einem Stapel'
+          : 'Line drawing of the robot carrying three cubes, one at a time, from the pick table to a stack'
+      }
     >
       <line className={styles.floor} x1="14" y1={GROUND} x2="686" y2={GROUND} />
       {TICKS.map((x) => (

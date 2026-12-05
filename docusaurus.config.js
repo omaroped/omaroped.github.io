@@ -21,12 +21,22 @@ const config = {
   // Section ids on the home page are plain ids, which the anchor checker can't see.
   onBrokenAnchors: 'ignore',
 
+  // English at the root, German under /de/. Visitors whose browser prefers
+  // German are sent to /de/ on their first visit (src/clientModules/language.js).
   i18n: {
     defaultLocale: 'en',
-    locales: ['en'],
+    locales: ['en', 'de'],
+    localeConfigs: {
+      en: {label: 'English', htmlLang: 'en'},
+      de: {label: 'Deutsch', htmlLang: 'de'},
+    },
   },
 
-  clientModules: ['./src/clientModules/fonts.js', './src/clientModules/reveal.js'],
+  clientModules: [
+    './src/clientModules/language.js',
+    './src/clientModules/fonts.js',
+    './src/clientModules/reveal.js',
+  ],
 
   presets: [
     [
@@ -55,9 +65,10 @@ const config = {
         items: [
           {to: '/thesis', label: 'Thesis', position: 'left'},
           {to: '/nanosen', label: 'NanoSen', position: 'left'},
-          {href: '/#experience', label: 'Experience', position: 'left'},
-          {href: '/#skills', label: 'Skills', position: 'left'},
-          {href: '/#contact', label: 'Contact', position: 'left'},
+          {to: '/#experience', label: 'Experience', position: 'left'},
+          {to: '/#skills', label: 'Skills', position: 'left'},
+          {to: '/#contact', label: 'Contact', position: 'left'},
+          {type: 'localeDropdown', position: 'right'},
           {
             href: 'https://github.com/omaroped',
             label: 'GitHub',

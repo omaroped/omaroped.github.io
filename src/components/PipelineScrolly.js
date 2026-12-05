@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './PipelineScrolly.module.css';
 import { withKeys } from './Key';
+import useGerman from './useGerman';
 
 // The seven pipeline stages as a scrolling story. A top-down line drawing of the
 // two tables and the robot stays in view on the left; the stage in the middle of
@@ -79,6 +80,7 @@ function cls(...names) {
 }
 
 function Plan({ stage }) {
+  const de = useGerman();
   const pose = POSES[stage];
   const tip = ARM_BASE - pose.arm;
   const robotRef = useRef(null);
@@ -119,12 +121,12 @@ function Plan({ stage }) {
   const holding = stage === 5 || stage === 6 || stage === 7;
   const placed = stage === 7;
   return (
-    <svg className={styles.plan} viewBox="0 0 420 280" role="img" aria-label={`Sketch of stage ${stage} seen from above`}>
+    <svg className={styles.plan} viewBox="0 0 420 280" role="img" aria-label={de ? `Skizze von Stufe ${stage}, von oben gesehen` : `Sketch of stage ${stage} seen from above`}>
       {/* Tables, seen from above. A = pick table, B = place table with the tag on its front. */}
       <rect className={styles.table} x="40" y="24" width="140" height="40" rx="3" />
       <rect className={styles.table} x="250" y="24" width="140" height="40" rx="3" />
-      <text className={styles.label} x="40" y="16">pick table</text>
-      <text className={styles.label} x="250" y="16">place table</text>
+      <text className={styles.label} x="40" y="16">{de ? 'Aufnahmetisch' : 'pick table'}</text>
+      <text className={styles.label} x="250" y="16">{de ? 'Ablagetisch' : 'place table'}</text>
       <line className={cls(styles.edge, stage === 2 && styles.on)} x1="40" y1="64" x2="180" y2="64" />
       <rect className={cls(styles.tag, stage === 6 && styles.tagOn)} x="312" y="62" width="16" height="5" />
 

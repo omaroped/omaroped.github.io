@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './HeroSlideshow.module.css';
+import useGerman from './useGerman';
 
 // Photos that cross-fade on their own next to a page title. A thin line under
 // the frame fills while each photo is shown; clicking a line jumps to that
@@ -22,6 +23,7 @@ function Slide({ slide, active, first }) {
 }
 
 export default function HeroSlideshow({ slides, ratio = '4 / 5', maxWidth = '100%', interval = 5000 }) {
+  const de = useGerman();
   const frameRef = useRef(null);
   const [index, setIndex] = useState(0);
   const [running, setRunning] = useState(false);
@@ -53,7 +55,7 @@ export default function HeroSlideshow({ slides, ratio = '4 / 5', maxWidth = '100
             key={slide.src}
             type="button"
             className={styles.segment}
-            aria-label={`Show photo ${i + 1}: ${slide.caption}`}
+            aria-label={`${de ? 'Foto' : 'Show photo'} ${i + 1}: ${slide.caption}`}
             aria-current={i === index}
             onClick={() => setIndex(i)}
           >

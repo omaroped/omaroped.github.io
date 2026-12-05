@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './StackChart.module.css';
+import useGerman from './useGerman';
 
 // Where each stacked cube came to rest on the cube below it, in the 20 Gazebo runs
 // with the true pose from the simulator. One point per cube: cube 2 on cube 1 and
@@ -67,13 +68,23 @@ const sorted = POINTS.map((p) => p[4]).sort((a, b) => a - b);
 const MEDIAN = (sorted[19] + sorted[20]) / 2;
 const UNDER_5 = sorted.filter((d) => d < 5).length;
 
-function direction(x, y) {
-  const along = `${Math.abs(x).toFixed(1)} mm ${x >= 0 ? 'forward' : 'back'}`;
-  const across = `${Math.abs(y).toFixed(1)} mm to the ${y >= 0 ? 'left' : 'right'}`;
-  return `${along}, ${across}`;
+function direction(x, y, de) {
+  const ax = Math.abs(x).toFixed(1);
+  const ay = Math.abs(y).toFixed(1);
+  if (de) {
+    return `${ax.replace('.', ',')} mm ${x >= 0 ? 'nach vorn' : 'nach hinten'}, ${ay.replace('.', ',')} mm nach ${y >= 0 ? 'links' : 'rechts'}`;
+  }
+  return `${ax} mm ${x >= 0 ? 'forward' : 'back'}, ${ay} mm to the ${y >= 0 ? 'left' : 'right'}`;
+}
+
+// Numbers with one decimal, with a decimal comma in German.
+function mm(v, de) {
+  const t = v.toFixed(1);
+  return de ? t.replace('.', ',') : t;
 }
 
 export default function StackChart() {
+  const de = useGerman();
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   const [selected, setSelected] = useState(WORST);
@@ -103,7 +114,7 @@ export default function StackChart() {
         ref={ref}
         className={`${styles.chart} ${shown ? styles.shown : ''}`}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        aria-label="Top view of where each stacked cube came to rest on the cube below it, 40 cubes from 20 simulation runs"
+        aria-label={de ? 'Draufsicht: wo jeder gestapelte Würfel auf dem darunterliegenden zur Ruhe kam, 40 Würfel aus 20 Simulationsläufen' : 'Top view of where each stacked cube came to rest on the cube below it, 40 cubes from 20 simulation runs'}
         onMouseLeave={() => setSelected(WORST)}
       >
         <rect
@@ -117,12 +128,12 @@ export default function StackChart() {
         <circle className={styles.ring} cx={MID} cy={MID} r={10 * K} />
         <line className={styles.axis} x1={MID} y1="14" x2={MID} y2={SIZE - 14} />
         <line className={styles.axis} x1="14" y1={MID} x2={SIZE - 14} y2={MID} />
-        <text className={styles.label} x={MID + 6} y="22">forward</text>
-        <text className={styles.label} x="16" y={MID - 6}>left</text>
+        <text className={styles.label} x={MID + 6} y="22">{de ? 'vorn' : 'forward'}</text>
+        <text className={styles.label} x="16" y={MID - 6}>{de ? 'links' : 'left'}</text>
         <text className={styles.label} x={MID + 5 * K + 3} y={MID - 4}>5 mm</text>
         <text className={styles.label} x={MID + 10 * K + 3} y={MID - 4}>10 mm</text>
         <text className={styles.label} x={MID - HALF_CUBE_MM * K + 4} y={MID + HALF_CUBE_MM * K - 6}>
-          cube below, 24.7 mm
+          {de ? 'Würfel darunter, 24,7 mm' : 'cube below, 24.7 mm'}
         </text>
 
         <line className={styles.leader} x1={MID} y1={MID} x2={sx(y)} y2={sy(x)} />
@@ -144,7 +155,7 @@ export default function StackChart() {
               style={{ animationDelay: `${i * 25}ms` }}
               tabIndex={0}
               role="button"
-              aria-label={`Run ${p[0]}, cube ${p[1]}: ${p[4].toFixed(1)} mm off the cube below`}
+              aria-label={de ? `Lauf ${p[0]}, Würfel ${p[1]}: ${mm(p[4], de)} mm neben dem Würfel darunter` : `Run ${p[0]}, cube ${p[1]}: ${p[4].toFixed(1)} mm off the cube below`}
               onMouseEnter={() => setSelected(p)}
               onFocus={() => setSelected(p)}
               onClick={() => setSelected(p)}
@@ -159,34 +170,36 @@ export default function StackChart() {
       <div className={styles.panel}>
         <div className={styles.readout} aria-live="polite">
           <div className={styles.kicker}>
-            Run {String(run).padStart(2, '0')} · cube {cube} on cube {cube - 1}
-            {selected === WORST && <span className={styles.badge}>worst of 40</span>}
+            {de ? 'Lauf' : 'Run'} {String(run).padStart(2, '0')} · {de ? 'Würfel' : 'cube'} {cube} {de ? 'auf Würfel' : 'on cube'} {cube - 1}
+            {selected === WORST && <span className={styles.badge}>{de ? 'schlechtester von 40' : 'worst of 40'}</span>}
           </div>
-          <div className={styles.big}>{dist.toFixed(1)} mm</div>
-          <div className={styles.dir}>{direction(x, y)}</div>
+          <div className={styles.big}>{mm(dist, de)} mm</div>
+          <div className={styles.dir}>{direction(x, y, de)}</div>
         </div>
         <ul className={styles.facts}>
           <li>
-            <span className={styles.factNum}>{MEDIAN.toFixed(1)} mm</span> median offset
+            <span className={styles.factNum}>{mm(MEDIAN, de)} mm</span> {de ? 'Median-Versatz' : 'median offset'}
           </li>
           <li>
-            <span className={styles.factNum}>{UNDER_5} of 40</span> cubes within 5 mm
+            <span className={styles.factNum}>{UNDER_5} {de ? 'von' : 'of'} 40</span> {de ? 'Würfeln innerhalb von 5 mm' : 'cubes within 5 mm'}
           </li>
           <li>
-            <span className={styles.factNum}>{WORST[4].toFixed(1)} mm</span> worst; its centre still sat over the cube below
+            <span className={styles.factNum}>{mm(WORST[4], de)} mm</span>{' '}
+            {de ? 'schlechtester; seine Mitte lag trotzdem noch über dem Würfel darunter' : 'worst; its centre still sat over the cube below'}
           </li>
         </ul>
         <div className={styles.legend}>
           <span>
-            <i className={`${styles.swatch} ${styles.sw2}`} /> cube 2 on cube 1
+            <i className={`${styles.swatch} ${styles.sw2}`} /> {de ? 'Würfel 2 auf Würfel 1' : 'cube 2 on cube 1'}
           </span>
           <span>
-            <i className={`${styles.swatch} ${styles.sw3}`} /> cube 3 on cube 2
+            <i className={`${styles.swatch} ${styles.sw3}`} /> {de ? 'Würfel 3 auf Würfel 2' : 'cube 3 on cube 2'}
           </span>
         </div>
         <p className={styles.note}>
-          Hover or tap a point. Gazebo, 20 runs, true pose from the simulator, measured once each cube had
-          settled. Seen from above, from behind the robot.
+          {de
+            ? 'Punkt antippen oder mit der Maus darüberfahren. Gazebo, 20 Läufe, wahre Pose aus dem Simulator, gemessen, sobald jeder Würfel zur Ruhe gekommen war. Von oben gesehen, von hinter dem Roboter.'
+            : 'Hover or tap a point. Gazebo, 20 runs, true pose from the simulator, measured once each cube had settled. Seen from above, from behind the robot.'}
         </p>
       </div>
     </div>
