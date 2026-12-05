@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '../components/HeroSlideshow';
+import Key from '../components/Key';
 import styles from './index.module.css';
 
 // Project showcase for the NanoSen practical semester. Every statement is
@@ -114,7 +115,7 @@ function Hero() {
             <h1 className={styles.heroTitle}>Smart insole: from sensor to screen</h1>
             <p className={styles.heroSubtitle}>
               NanoSen builds force-sensing insoles for medical use. Over five months I worked on the whole
-              chain: a hand-built wireless prototype, ESP32 firmware in C, and a Python desktop app that shows
+              chain: a hand-built wireless prototype, <Key>ESP32 firmware in C</Key>, and a <Key>Python desktop app</Key> that shows
               foot pressure live in 2D and 3D.
             </p>
             <div className={styles.heroActions}>
@@ -157,12 +158,12 @@ function Overview() {
         <div className={styles.card}>
           <p style={{ ...text, marginTop: 0 }}>
             Force sensors in the insole are read by NanoSen&apos;s sensor board. The board sends the values
-            over I2C to a small ESP32 microcontroller, which passes them on to a computer by USB cable or
+            over <Key>I2C</Key> to a small <Key>ESP32</Key> microcontroller, which passes them on to a computer by USB cable or
             over Wi-Fi. On the computer, my app turns the numbers into a live picture of where the foot is
             pressing.
           </p>
           <p style={{ ...text, marginBottom: '20px' }}>
-            When I started, the team had a set of separate test scripts. I turned them into one modular
+            When I started, the team had a set of separate test scripts. I turned them into one <Key>modular</Key>
             application (version 1.6), packaged as a release with documentation.
           </p>
           <Tags items={['System design', 'Embedded', 'Data pipeline', 'Desktop app']} />
@@ -200,7 +201,7 @@ function Hardware() {
         <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
           <li>
             <strong>ESP8266, attempt 1 and 2:</strong> one board was lost to a short circuit, the next to a
-            5 V / 3.3 V voltage mismatch. Lesson: check logic levels and power rails before connecting
+            5 V / 3.3 V voltage mismatch. Lesson: check <Key>logic levels</Key> and <Key>power rails</Key> before connecting
             anything.
           </li>
           <li>
@@ -249,7 +250,7 @@ function Firmware() {
         <div className={styles.card}>
           <h3 style={h3}>Why ESP-IDF</h3>
           <p style={{ ...text, marginTop: 0 }}>
-            The sensor board talks I2C as master, so the ESP32 has to listen as a slave. Using the ESP-IDF
+            The sensor board talks I2C as master, so the ESP32 has to listen as a slave. Using the <Key>ESP-IDF</Key>
             driver directly gave me control over the hardware peripheral, buffers and timing, which the
             first attempts did not have.
           </p>
@@ -281,10 +282,10 @@ function Architecture() {
               Separate services for each job: serial device, Wi-Fi, calibration, data buffer and export.
             </li>
             <li>
-              A background thread reads the incoming data and hands it over through callbacks; the GUI is
+              A <Key>background thread</Key> reads the incoming data and hands it over through callbacks; the GUI is
               updated safely on the main thread.
             </li>
-            <li>A fixed-size ring buffer per sensor keeps memory use flat during long recordings.</li>
+            <li>A fixed-size <Key>ring buffer</Key> per sensor keeps memory use flat during long recordings.</li>
             <li>Serial and Wi-Fi can run at the same time.</li>
             <li>Data export for later analysis.</li>
           </ul>
@@ -328,11 +329,11 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>2D pressure heatmap</h3>
           <p style={{ ...text, marginTop: 0 }}>
-            The few sensor points are spread into a smooth pressure map with Gaussian radial basis function
-            (RBF) interpolation on a 220 × 220 grid, clipped to the insole shape.
+            The few sensor points are spread into a smooth pressure map with <Key>Gaussian radial basis function
+            (RBF) interpolation</Key> on a 220 × 220 grid, clipped to the insole shape.
           </p>
           <p style={{ ...text, marginBottom: 0 }}>
-            The first version was too slow to feel live. Rewriting the maths as vectorised NumPy took it from
+            The first version was too slow to feel live. Rewriting the maths as <Key>vectorised NumPy</Key> took it from
             about 50 ms to about 5 ms per frame.
           </p>
         </div>
@@ -341,7 +342,7 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>3D view</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            The insole outline is turned into a triangle mesh (Delaunay triangulation, with triangles outside
+            The insole outline is turned into a triangle mesh (<Key>Delaunay triangulation</Key>, with triangles outside
             the shape filtered out). Each sensor then pushes the surface down with a Gaussian shape, so you
             can see the foot&apos;s load as a 3D surface that moves in real time.
           </p>
@@ -367,10 +368,10 @@ function Calibration() {
         <div className={styles.card}>
           <ul style={{ ...text, paddingLeft: '20px', marginTop: 0, marginBottom: '20px' }}>
             <li>
-              Five-parameter logistic (5PL) curve fit with SciPy, a model often used for sensors whose
+              <Key>Five-parameter logistic (5PL)</Key> curve fit with <Key>SciPy</Key>, a model often used for sensors whose
               response flattens out at high load.
             </li>
-            <li>Outliers are removed first with the median absolute deviation (MAD).</li>
+            <li>Outliers are removed first with the <Key>median absolute deviation (MAD)</Key>.</li>
             <li>
               The fit starts from several initial guesses with bounded parameters, and falls back to a
               polynomial if the 5PL fit does not converge.
@@ -389,7 +390,7 @@ function Performance() {
     <Block id="performance" pill="Performance" title="Making it feel instant">
       <div className={styles.card}>
         <p style={{ ...text, marginTop: 0 }}>
-          I measured before changing anything. Profiling with cProfile showed where the time went, and the
+          I measured before changing anything. <Key>Profiling with cProfile</Key> showed where the time went, and the
           fixes were targeted:
         </p>
         <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
