@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '../components/HeroSlideshow';
+import InsoleLive from '../components/InsoleLive';
 import Key from '../components/Key';
 import styles from './index.module.css';
 
@@ -130,7 +131,7 @@ function Hero() {
               </Link>
             </div>
           </div>
-          <HeroSlideshow slides={heroSlides} ratio="16 / 10" />
+          <InsoleLive />
         </div>
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>
@@ -145,6 +146,9 @@ function Hero() {
             <div className={styles.statNumber}>3 layers</div>
             <div className={styles.statLabel}>hardware, C firmware and Python app, all hands-on</div>
           </div>
+        </div>
+        <div style={{ maxWidth: '760px', margin: '3rem auto 0' }}>
+          <HeroSlideshow slides={heroSlides} ratio="16 / 10" />
         </div>
       </div>
     </header>
