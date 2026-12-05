@@ -3,6 +3,8 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '../components/HeroSlideshow';
+import PipelineScrolly from '../components/PipelineScrolly';
+import StackChart from '../components/StackChart';
 import styles from './index.module.css';
 
 // Project showcase for the bachelor thesis. Every number here is taken from the
@@ -308,34 +310,7 @@ function Pipeline() {
       title="Seven stages, each one measurable"
       desc="Built as separate stages on purpose, so the error of each could be measured against ground truth."
     >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '16px',
-          marginBottom: '32px',
-        }}
-      >
-        {STAGES.map((s) => (
-          <div key={s.n} className={styles.card} style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'baseline', marginBottom: '8px' }}>
-              <span
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '1.35rem',
-                  lineHeight: 1,
-                  color: 'var(--clay)',
-                  flexShrink: 0,
-                }}
-              >
-                {s.n}
-              </span>
-              <span style={{ fontWeight: 500, color: 'var(--ink-1)' }}>{s.title}</span>
-            </div>
-            <p style={{ ...muted, margin: 0, lineHeight: '1.65' }}>{s.body}</p>
-          </div>
-        ))}
-      </div>
+      <PipelineScrolly stages={STAGES} />
 
       <div style={{ ...grid2, marginBottom: '24px' }}>
         <Figure
@@ -461,6 +436,8 @@ function Results() {
           </tbody>
         </table>
       </div>
+
+      <StackChart />
 
       <div style={{ ...grid2, marginBottom: '24px' }}>
         <div className={styles.card}>

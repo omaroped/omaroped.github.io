@@ -85,3 +85,18 @@ strong {
   border-top: 1px solid var(--line);
   font-size: 0.85rem;
 }
+
+/* Scroll reveal, driven by src/clientModules/reveal.js. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+    transition-delay: var(--rv-delay, 0ms);
+  }
+
+  .rv.rv-in {
+    opacity: 1;
+    transform: none;
+  }
+}

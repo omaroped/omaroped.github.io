@@ -26,7 +26,7 @@ const config = {
     locales: ['en'],
   },
 
-  clientModules: ['./src/clientModules/fonts.js'],
+  clientModules: ['./src/clientModules/fonts.js', './src/clientModules/reveal.js'],
 
   presets: [
     [
