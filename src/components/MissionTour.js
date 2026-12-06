@@ -161,37 +161,95 @@ function label(ctx, t, text, x, y, colour, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
+// ---------------------------------------------------------------- helpers
+// Colours of the real lab: cardboard boxes with white grid paper as tables,
+// a dark tracked base and a white arm.
+const C = {
+  card: '#7d5f40',
+  cardEdge: '#5e4630',
+  paper: '#e9e6df',
+  grid: 'rgba(0, 0, 0, 0.1)',
+  track: '#1c1b19',
+  wheel: '#3a3835',
+  body: '#2f2d2a',
+  arm: '#e8e5de',
+  joint: '#9b978f',
+  screen: '#1f3347',
+  cubeLight: '#86b6ee',
+  cubeDark: '#2f6bb3',
+  amcl: 'rgba(90, 192, 138, 0.8)',
+};
+
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+function circle(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+// Status panel in the top-left corner, or the bottom-left corner of a view of
+// height bottom; rows are [text, colour] or false.
+function hud(ctx, t, rows, bottom) {
+  const shown = rows.filter(Boolean);
+  ctx.font = `500 10px ${t.mono}`;
+  const width = Math.max(...shown.map(([text]) => ctx.measureText(text).width)) + 18;
+  const height = shown.length * 15 + 9;
+  const y = bottom ? bottom - height - 6 : 6;
+  ctx.fillStyle = 'rgba(18, 17, 16, 0.82)';
+  rrect(ctx, 6, y, width, height, 6);
+  ctx.fill();
+  ctx.strokeStyle = t.line;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  shown.forEach(([text, colour], k) => label(ctx, t, text, 15, y + 15 + k * 15, colour));
+}
+
+function cubeAt(ctx, x, y, size) {
+  ctx.fillStyle = C.cubeDark;
+  ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  ctx.fillStyle = '#4a8fe0';
+  ctx.fillRect(x - size / 2 + 1, y - size / 2 + 1, size - 2, size - 2);
+  ctx.fillStyle = C.cubeLight;
+  ctx.fillRect(x - size / 2 + 1, y - size / 2 + 1, size - 2, Math.max(1.5, size * 0.22));
+}
+
 // ---------------------------------------------------------------- top view
 // World in metres: x to the right, y up. Pick table A on the left, place
 // table B on the right, the robot starts between them.
-const WORLD = { w: 3.2, h: 2.0 };
 const TABLE_A = { x: 0.75, y: 1.62, w: 0.7, h: 0.42 };
 const TABLE_B = { x: 2.45, y: 1.62, w: 0.7, h: 0.42 };
 const STATION_A = { x: 0.75, y: 0.98 };
 const STATION_B = { x: 2.45, y: 1.2 };
 const START = { x: 1.6, y: 0.3 };
 const CUBE_A = { x: 0.82, y: 1.5 };
+// What the view shows: the whole lab, or close in on the pick table.
+const FULL = { x0: 0.2, y0: 0.08, x1: 3.0, y1: 1.9 };
+const NEAR_A = { x0: 0.25, y0: 0.66, x1: 1.35, y1: 1.88 };
 
-function topFrame(w, h) {
-  const s = Math.min((w - 20) / WORLD.w, (h - 30) / WORLD.h);
-  const ox = (w - WORLD.w * s) / 2;
-  const oy = (h - WORLD.h * s) / 2 + 4;
-  return { s, px: (x) => ox + x * s, py: (y) => oy + (WORLD.h - y) * s };
+function topFrame(w, h, r) {
+  const s = Math.min((w - 16) / (r.x1 - r.x0), (h - 16) / (r.y1 - r.y0));
+  const ox = (w - (r.x1 - r.x0) * s) / 2 - r.x0 * s;
+  const oy = (h - (r.y1 - r.y0) * s) / 2 + r.y1 * s;
+  return { s, px: (x) => ox + x * s, py: (y) => oy - y * s };
 }
 
-function drawFloor(ctx, t, f) {
-  ctx.strokeStyle = 'rgba(236, 233, 226, 0.05)';
+function drawFloor(ctx, w, h) {
+  ctx.strokeStyle = 'rgba(236, 233, 226, 0.045)';
   ctx.lineWidth = 1;
-  for (let x = 0; x <= WORLD.w + 0.001; x += 0.2) {
+  for (let x = 0; x <= w; x += 28) {
     ctx.beginPath();
-    ctx.moveTo(f.px(x), f.py(0));
-    ctx.lineTo(f.px(x), f.py(WORLD.h));
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, h);
     ctx.stroke();
   }
-  for (let y = 0; y <= WORLD.h + 0.001; y += 0.2) {
+  for (let y = 0; y <= h; y += 28) {
     ctx.beginPath();
-    ctx.moveTo(f.px(0), f.py(y));
-    ctx.lineTo(f.px(WORLD.w), f.py(y));
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(w, y + 0.5);
     ctx.stroke();
   }
 }
@@ -199,71 +257,136 @@ function drawFloor(ctx, t, f) {
 function drawTable(ctx, t, f, table, name, cubes, tag) {
   const x = f.px(table.x - table.w / 2);
   const y = f.py(table.y + table.h / 2);
-  ctx.fillStyle = 'rgba(236, 233, 226, 0.08)';
-  ctx.fillRect(x, y, table.w * f.s, table.h * f.s);
-  ctx.strokeStyle = 'rgba(236, 233, 226, 0.35)';
+  const w = table.w * f.s;
+  const h = table.h * f.s;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  rrect(ctx, x + 4, y + 5, w, h, 3);
+  ctx.fill();
+  ctx.fillStyle = C.card;
+  rrect(ctx, x, y, w, h, 3);
+  ctx.fill();
+  const m = Math.max(3, 0.025 * f.s);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m);
+  ctx.strokeStyle = C.grid;
   ctx.lineWidth = 1;
-  ctx.strokeRect(x, y, table.w * f.s, table.h * f.s);
-  label(ctx, t, name, x + 6, y + 14, t.ink3);
-  const c = CUBE / 1000;
-  cubes.forEach(([cx, cy]) => {
-    ctx.fillStyle = t.cube;
-    ctx.fillRect(f.px(cx - c), f.py(cy + c), c * 2 * f.s, c * 2 * f.s);
-  });
+  const step = Math.max(6, 0.05 * f.s);
+  for (let gx = x + m + step; gx < x + w - m; gx += step) {
+    ctx.beginPath();
+    ctx.moveTo(gx, y + m);
+    ctx.lineTo(gx, y + h - m);
+    ctx.stroke();
+  }
+  for (let gy = y + m + step; gy < y + h - m; gy += step) {
+    ctx.beginPath();
+    ctx.moveTo(x + m, gy);
+    ctx.lineTo(x + w - m, gy);
+    ctx.stroke();
+  }
+  label(ctx, t, name, x + m + 5, y + m + 13, C.cardEdge);
+  // Cubes drawn twice their size so they stay visible at this scale.
+  const size = Math.max(8, 0.05 * f.s);
+  cubes.forEach(([cx, cy]) => cubeAt(ctx, f.px(cx), f.py(cy), size));
   if (tag) {
     // AprilTag on the table front.
-    const size = Math.max(10, 0.1 * f.s);
-    const tx = f.px(table.x) - size / 2;
-    const ty = f.py(table.y - table.h / 2) - size / 2;
-    ctx.fillStyle = '#ece9e2';
-    ctx.fillRect(tx, ty, size, size);
+    const tsize = Math.max(12, 0.1 * f.s);
+    const tx = f.px(table.x) - tsize / 2;
+    const ty = f.py(table.y - table.h / 2) - tsize / 2;
+    ctx.fillStyle = '#f4f2ec';
+    ctx.fillRect(tx, ty, tsize, tsize);
     ctx.fillStyle = '#1b1a18';
-    const q = size / 5;
+    ctx.fillRect(tx + 1.5, ty + 1.5, tsize - 3, tsize - 3);
+    ctx.fillStyle = '#f4f2ec';
+    const q = (tsize - 3) / 5;
     [
       [1, 1],
       [3, 1],
       [2, 2],
       [1, 3],
       [3, 3],
-    ].forEach(([a, b]) => ctx.fillRect(tx + a * q, ty + b * q, q, q));
+      [2, 1],
+    ].forEach(([a, b]) => ctx.fillRect(tx + 1.5 + a * q, ty + 1.5 + b * q, q, q));
   }
 }
 
-// Robot seen from above. heading in radians, 0 = facing +x.
+// The LIMO seen from above. heading in radians, 0 = facing +x.
+// opts: reach 0..1 (arm folded back .. stretched forward), cube, tread (m driven).
 function drawRobot(ctx, t, f, x, y, heading, opts = {}) {
-  const L = 0.32 * f.s;
-  const W = 0.24 * f.s;
+  const s = f.s;
+  const L = 0.32 * s;
+  const W = 0.25 * s;
+  const tw = 0.055 * s;
   ctx.save();
   ctx.translate(f.px(x), f.py(y));
   ctx.rotate(-heading);
-  ctx.fillStyle = '#2a2826';
-  ctx.fillRect(-L / 2, -W / 2 - 4, L, 4);
-  ctx.fillRect(-L / 2, W / 2, L, 4);
-  ctx.fillStyle = '#3a3734';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  rrect(ctx, -L / 2 + 3, -W / 2 + 4, L, W, 6);
+  ctx.fill();
+  // Tracks with tread marks that move with the distance driven.
+  const pitch = Math.max(4, 0.028 * s);
+  const shift = (((opts.tread || 0) * s) % pitch + pitch) % pitch;
+  [-W / 2, W / 2 - tw].forEach((ty) => {
+    ctx.fillStyle = C.track;
+    rrect(ctx, -L / 2, ty, L, tw, tw / 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(236, 233, 226, 0.16)';
+    ctx.lineWidth = 1;
+    for (let k = -L / 2 + 3 + shift; k < L / 2 - 3; k += pitch) {
+      ctx.beginPath();
+      ctx.moveTo(k, ty + 2);
+      ctx.lineTo(k, ty + tw - 2);
+      ctx.stroke();
+    }
+  });
+  // Body.
+  ctx.fillStyle = C.body;
   ctx.strokeStyle = t.clay;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.rect(-L / 2, -W / 2, L, W);
+  ctx.lineWidth = 1.2;
+  rrect(ctx, -L / 2 + 0.012 * s, -W / 2 + tw - 1, L - 0.024 * s, W - 2 * tw + 2, 4);
   ctx.fill();
   ctx.stroke();
-  // Arm: folded on top, or reaching forward.
-  ctx.strokeStyle = t.ink1;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(-L * 0.1, 0);
-  ctx.lineTo(opts.reach ? L * 0.75 : L * 0.12, 0);
+  // Screen at the back, lidar and camera at the front.
+  ctx.fillStyle = C.screen;
+  ctx.fillRect(-L / 2 + 0.03 * s, -0.045 * s, 0.03 * s, 0.09 * s);
+  ctx.fillStyle = '#151413';
+  circle(ctx, L / 2 - 0.055 * s, 0, 0.026 * s);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(236, 233, 226, 0.35)';
+  ctx.lineWidth = 1;
   ctx.stroke();
-  if (opts.cube) {
-    const c = (CUBE / 1000) * f.s;
-    ctx.fillStyle = t.cube;
-    ctx.fillRect(L * 0.12 - c, -c, c * 2, c * 2);
-  }
+  ctx.fillStyle = '#6a6761';
+  ctx.fillRect(L / 2 - 0.02 * s, -0.04 * s, 0.016 * s, 0.08 * s);
+  // Arm: base disc, one link, gripper end.
+  const reach = opts.reach ?? 0;
+  const baseX = -0.02 * s;
+  const tip = lerp(-0.075 * s, L * 0.85, reach);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = Math.max(5, 0.04 * s) + 2;
+  ctx.beginPath();
+  ctx.moveTo(baseX, 0);
+  ctx.lineTo(tip, 0);
+  ctx.stroke();
+  ctx.strokeStyle = C.arm;
+  ctx.lineWidth = Math.max(5, 0.04 * s);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = C.arm;
+  circle(ctx, baseX, 0, 0.038 * s);
+  ctx.fill();
+  ctx.strokeStyle = C.joint;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = C.joint;
+  circle(ctx, tip, 0, Math.max(2.5, 0.016 * s));
+  ctx.fill();
+  if (opts.cube) cubeAt(ctx, tip, 0, Math.max(8, 0.05 * s));
   // Heading arrow.
   ctx.fillStyle = t.clay;
   ctx.beginPath();
-  ctx.moveTo(L / 2 + 7, 0);
-  ctx.lineTo(L / 2 + 1, -4);
-  ctx.lineTo(L / 2 + 1, 4);
+  ctx.moveTo(L / 2 + 9, 0);
+  ctx.lineTo(L / 2 + 3, -4);
+  ctx.lineTo(L / 2 + 3, 4);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -277,26 +400,46 @@ function bezier(p0, p1, p2, p3, v) {
   };
 }
 
-function dashedPath(ctx, f, pts, colour) {
-  ctx.setLineDash([4, 4]);
+// Planned path: dashed ahead of the robot, solid where it has already driven.
+function plannedPath(ctx, f, pts, upTo, colour) {
+  const cut = Math.round(upTo * (pts.length - 1));
+  const run = (from, to) => {
+    ctx.beginPath();
+    pts.slice(from, to + 1).forEach((p, k) => (k ? ctx.lineTo(f.px(p.x), f.py(p.y)) : ctx.moveTo(f.px(p.x), f.py(p.y))));
+    ctx.stroke();
+  };
   ctx.strokeStyle = colour;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  pts.forEach((p, k) => (k ? ctx.lineTo(f.px(p.x), f.py(p.y)) : ctx.moveTo(f.px(p.x), f.py(p.y))));
-  ctx.stroke();
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([5, 5]);
+  run(cut, pts.length - 1);
   ctx.setLineDash([]);
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 3;
+  run(0, cut);
+  ctx.globalAlpha = 1;
 }
 
 function goalMarker(ctx, t, f, p, heading) {
   ctx.strokeStyle = t.ink3;
   ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(f.px(p.x), f.py(p.y), 9, 0, Math.PI * 2);
+  ctx.setLineDash([2, 3]);
+  circle(ctx, f.px(p.x), f.py(p.y), 11);
   ctx.stroke();
+  ctx.setLineDash([]);
   ctx.beginPath();
   ctx.moveTo(f.px(p.x), f.py(p.y));
-  ctx.lineTo(f.px(p.x) + Math.cos(heading) * 22, f.py(p.y) - Math.sin(heading) * 22);
+  ctx.lineTo(f.px(p.x) + Math.cos(heading) * 26, f.py(p.y) - Math.sin(heading) * 26);
   ctx.stroke();
+}
+
+// AMCL particle cloud around the robot; it tightens as localisation settles.
+function particles(ctx, f, p, spread) {
+  ctx.fillStyle = C.amcl;
+  for (let k = 0; k < 36; k += 1) {
+    const a = k * 2.399;
+    const r = spread * (0.25 + ((k * 37) % 10) / 13);
+    ctx.fillRect(f.px(p.x + Math.cos(a) * r) - 1, f.py(p.y + Math.sin(a) * r) - 1, 2, 2);
+  }
 }
 
 const UP = Math.PI / 2;
@@ -307,169 +450,188 @@ const A_CUBES = [
   [0.96, 1.5],
 ];
 
-function drawScene(ctx, t, f, aCubes, bCubes) {
-  drawFloor(ctx, t, f);
+function drawScene(ctx, t, f, w, h, aCubes, bCubes) {
+  drawFloor(ctx, w, h);
   drawTable(ctx, t, f, TABLE_A, 'A · pick', aCubes, false);
   drawTable(ctx, t, f, TABLE_B, 'B · place', bCubes, true);
 }
 
 function drawDrive(ctx, w, h, t, local) {
-  const f = topFrame(w, h);
-  drawScene(ctx, t, f, A_CUBES, []);
+  const f = topFrame(w, h, FULL);
+  drawScene(ctx, t, f, w, h, A_CUBES, []);
   const c1 = { x: 1.5, y: 0.75 };
   const c2 = { x: 0.95, y: 0.6 };
   const end = { x: STATION_A.x + 0.04, y: STATION_A.y - 0.03 };
   const path = [];
-  for (let k = 0; k <= 40; k += 1) path.push(bezier(START, c1, c2, end, k / 40));
-  dashedPath(ctx, f, path, t.clay);
-  goalMarker(ctx, t, f, STATION_A, UP);
+  for (let k = 0; k <= 60; k += 1) path.push(bezier(START, c1, c2, end, k / 60));
   const v = phase(local, 0.05, 0.75);
+  plannedPath(ctx, f, path, v, t.clay);
+  goalMarker(ctx, t, f, STATION_A, UP);
   const p = bezier(START, c1, c2, end, v);
   const q = bezier(START, c1, c2, end, Math.min(1, v + 0.01));
   const tangent = Math.atan2(q.y - p.y, q.x - p.x);
   const heading = v < 0.99 ? lerp(tangent, UP + OFF, phase(v, 0.7, 1)) : UP + OFF;
-  drawRobot(ctx, t, f, p.x, p.y, v < 0.01 ? UP : heading);
-  label(ctx, t, 'Nav2 · AMCL', 10, 16, t.ink2);
-  if (local > 0.78) {
-    label(ctx, t, 'waypoint reached', 10, 32, t.ink2);
-    label(ctx, t, 'heading > 10° off', 10, 48, t.clay);
-  }
+  particles(ctx, f, p, lerp(0.3, 0.2, v));
+  drawRobot(ctx, t, f, p.x, p.y, v < 0.01 ? UP : heading, { tread: v * 1.6 });
+  hud(ctx, t, [
+    ['Nav2 · AMCL localisation', t.ink2],
+    [`path ${Math.round(v * 100)} %`, t.ink3],
+    local > 0.78 && ['waypoint reached', t.ink2],
+    local > 0.78 && ['heading > 10° off', t.clay],
+  ], h);
 }
 
 function drawSquare(ctx, w, h, t, local, mode) {
-  const f = topFrame(w, h);
-  drawScene(ctx, t, f, A_CUBES, []);
+  const f = topFrame(w, h, NEAR_A);
+  drawScene(ctx, t, f, w, h, A_CUBES, []);
   goalMarker(ctx, t, f, STATION_A, UP);
   const turn = phase(local, 0.05, 0.3);
   const shift = phase(local, 0.38, 0.62);
   const square = phase(local, 0.72, 0.92);
-  const heading = UP + OFF * (1 - turn) * 1 + (turn >= 1 ? (1 - square) * 0.05 : 0);
+  const heading = UP + OFF * (1 - turn) + (turn >= 1 ? (1 - square) * 0.05 : 0);
   const x = lerp(STATION_A.x + 0.04, CUBE_A.x, shift);
   const y = STATION_A.y - 0.03;
   // Centre line from the robot to the cube.
   if (mode >= 1) {
-    ctx.setLineDash([2, 4]);
-    ctx.strokeStyle = t.cube;
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = '#4a8fe0';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(f.px(x), f.py(y));
     ctx.lineTo(f.px(x), f.py(CUBE_A.y));
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  // Laser points on the table edge and the fitted line.
+  // Laser rays to the table edge and the line fitted through the hits.
   if (mode === 2) {
     const edge = TABLE_A.y - TABLE_A.h / 2;
-    ctx.fillStyle = t.laser;
-    for (let k = -6; k <= 6; k += 1) {
-      const ex = x + k * 0.045;
+    const lidar = { x: x + Math.cos(heading) * 0.105, y: y + Math.sin(heading) * 0.105 };
+    ctx.strokeStyle = 'rgba(224, 90, 90, 0.22)';
+    ctx.lineWidth = 1;
+    for (let k = -7; k <= 7; k += 1) {
+      const ex = x + k * 0.04;
       ctx.beginPath();
-      ctx.arc(f.px(ex), f.py(edge) + Math.sin(k * 7.3) * 1.5, 1.8, 0, Math.PI * 2);
+      ctx.moveTo(f.px(lidar.x), f.py(lidar.y));
+      ctx.lineTo(f.px(ex), f.py(edge));
+      ctx.stroke();
+    }
+    ctx.fillStyle = t.laser;
+    for (let k = -7; k <= 7; k += 1) {
+      circle(ctx, f.px(x + k * 0.04), f.py(edge) + Math.sin(k * 7.3) * 1.5, 2);
       ctx.fill();
     }
     ctx.strokeStyle = t.laser;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(f.px(x - 0.32), f.py(edge));
-    ctx.lineTo(f.px(x + 0.32), f.py(edge));
+    ctx.moveTo(f.px(x - 0.34), f.py(edge));
+    ctx.lineTo(f.px(x + 0.34), f.py(edge));
     ctx.stroke();
   }
-  drawRobot(ctx, t, f, x, y, heading);
+  drawRobot(ctx, t, f, x, y, heading, { tread: shift * 0.07 });
   const err = ((heading - UP) * 180) / Math.PI;
-  label(ctx, t, `heading error ${err.toFixed(1)}°`, 10, 16, mode === 2 && square >= 1 ? t.clay : t.ink2);
-  label(ctx, t, ['turn to station heading', 'centre on the cube', 'square to the edge (laser)'][mode], 10, 32, t.ink3);
+  hud(ctx, t, [
+    [`heading error ${err.toFixed(1)}°`, mode === 2 && square >= 1 ? t.clay : t.ink2],
+    [['turn to station heading', 'centre on the cube', 'square to the edge (laser)'][mode], t.ink3],
+  ], h);
 }
 
 function drawFind(ctx, w, h, t, local, mode) {
-  const f = topFrame(w, h);
-  drawScene(ctx, t, f, A_CUBES, []);
+  const f = topFrame(w, h, NEAR_A);
+  drawScene(ctx, t, f, w, h, A_CUBES, []);
   const near = phase(local, 0.42, 0.6);
   const y = lerp(STATION_A.y - 0.03, 1.2, near);
   const x = CUBE_A.x;
-  // Camera field of view.
-  const range = 0.55;
-  ctx.fillStyle = 'rgba(217, 122, 74, 0.08)';
+  // Camera field of view, fading out past its range.
+  const range = 0.6;
+  const cam = { x, y: y + 0.16 };
+  const g = ctx.createLinearGradient(0, f.py(cam.y), 0, f.py(cam.y + range));
+  g.addColorStop(0, 'rgba(217, 122, 74, 0.22)');
+  g.addColorStop(1, 'rgba(217, 122, 74, 0)');
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(f.px(x), f.py(y + 0.16));
-  ctx.lineTo(f.px(x - 0.3), f.py(y + 0.16 + range));
-  ctx.lineTo(f.px(x + 0.3), f.py(y + 0.16 + range));
+  ctx.moveTo(f.px(cam.x), f.py(cam.y));
+  ctx.lineTo(f.px(cam.x - 0.33), f.py(cam.y + range));
+  ctx.lineTo(f.px(cam.x + 0.33), f.py(cam.y + range));
   ctx.closePath();
   ctx.fill();
-  drawRobot(ctx, t, f, x, y, UP);
+  drawRobot(ctx, t, f, x, y, UP, { tread: near * 0.2 });
   // Reading with its uncertainty: large from far, small from close.
   const show = mode === 0 ? local > 0.15 : local > 0.68;
   if (show) {
-    const r = mode === 0 ? 0.07 : 0.018;
+    const r = mode === 0 ? 0.07 : 0.02;
     const offset = mode === 0 ? 0.035 : 0.004;
+    const cx = f.px(CUBE_A.x + offset);
+    const cy = f.py(CUBE_A.y - offset);
     ctx.strokeStyle = t.clay;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(f.px(CUBE_A.x + offset), f.py(CUBE_A.y - offset), r * f.s, 0, Math.PI * 2);
+    ctx.lineWidth = 1.4;
+    circle(ctx, cx, cy, Math.max(5, r * f.s));
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(f.px(CUBE_A.x + offset) - 4, f.py(CUBE_A.y - offset));
-    ctx.lineTo(f.px(CUBE_A.x + offset) + 4, f.py(CUBE_A.y - offset));
-    ctx.moveTo(f.px(CUBE_A.x + offset), f.py(CUBE_A.y - offset) - 4);
-    ctx.lineTo(f.px(CUBE_A.x + offset), f.py(CUBE_A.y - offset) + 4);
+    ctx.moveTo(cx - 5, cy);
+    ctx.lineTo(cx + 5, cy);
+    ctx.moveTo(cx, cy - 5);
+    ctx.lineTo(cx, cy + 5);
     ctx.stroke();
   }
   // Inset: what the HSV filter keeps.
-  const size = Math.min(84, w * 0.2);
+  const size = Math.min(88, w * 0.2);
   const ix = w - size - 10;
-  const iy = h - size - 22;
+  const iy = h - size - 24;
   ctx.fillStyle = '#121110';
-  ctx.fillRect(ix, iy, size, size);
+  rrect(ctx, ix - 4, iy - 4, size + 8, size + 26, 6);
+  ctx.fill();
   ctx.strokeStyle = t.line;
-  ctx.strokeRect(ix, iy, size, size);
+  ctx.stroke();
   const cells = 12;
   const blob = mode === 0 ? 1.4 : 3.2;
   for (let r = 0; r < cells; r += 1) {
     for (let c = 0; c < cells; c += 1) {
       const d = Math.hypot(c - 5.5, r - 6);
-      if (d < blob) {
-        ctx.fillStyle = t.cube;
-        ctx.fillRect(ix + (c * size) / cells, iy + (r * size) / cells, size / cells - 1, size / cells - 1);
-      }
+      ctx.fillStyle = d < blob ? '#4a8fe0' : 'rgba(236, 233, 226, 0.04)';
+      ctx.fillRect(ix + (c * size) / cells, iy + (r * size) / cells, size / cells - 1, size / cells - 1);
     }
   }
-  label(ctx, t, 'HSV mask', ix, iy + size + 13, t.ink3);
-  label(ctx, t, 'HSV + depth → cube pose', 10, 16, t.ink2);
-  label(ctx, t, mode === 0 ? 'far: only to drive closer' : 'close: sets the grasp · latched', 10, 32, mode === 1 && local > 0.7 ? t.clay : t.ink3);
+  label(ctx, t, 'HSV mask', ix, iy + size + 14, t.ink3);
+  hud(ctx, t, [
+    ['HSV + depth → cube pose', t.ink2],
+    [mode === 0 ? 'far: only to drive closer' : 'close: sets the grasp · latched', mode === 1 && local > 0.7 ? t.clay : t.ink3],
+  ], h);
 }
 
 function drawCarry(ctx, w, h, t, local, mode) {
-  const f = topFrame(w, h);
+  const f = topFrame(w, h, FULL);
   const aLeft = A_CUBES.filter((_, k) => k !== 1);
-  drawScene(ctx, t, f, aLeft, []);
+  drawScene(ctx, t, f, w, h, aLeft, []);
   const from = { x: CUBE_A.x, y: 1.2 };
   const c1 = { x: CUBE_A.x + 0.1, y: 0.5 };
   const c2 = { x: STATION_B.x - 0.1, y: 0.5 };
   const path = [];
-  for (let k = 0; k <= 40; k += 1) path.push(bezier(from, c1, c2, STATION_B, k / 40));
-  dashedPath(ctx, f, path, t.clay);
+  for (let k = 0; k <= 60; k += 1) path.push(bezier(from, c1, c2, STATION_B, k / 60));
   const v = phase(local, 0.05, 0.62);
+  plannedPath(ctx, f, path, v, t.clay);
   const p = bezier(from, c1, c2, STATION_B, v);
   const q = bezier(from, c1, c2, STATION_B, Math.min(1, v + 0.01));
   const heading = v < 0.99 ? Math.atan2(q.y - p.y, q.x - p.x) : UP;
-  drawRobot(ctx, t, f, p.x, p.y, v < 0.01 ? -UP : lerp(heading, UP, phase(v, 0.85, 1)), { cube: true });
   if (mode === 1) {
     // Tag frame and the dock pose it gives.
     const tx = f.px(TABLE_B.x);
     const ty = f.py(TABLE_B.y - TABLE_B.h / 2);
     const a = phase(local, 0.66, 0.8);
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = t.laser;
     ctx.beginPath();
     ctx.moveTo(tx, ty);
-    ctx.lineTo(tx + 26 * a, ty);
+    ctx.lineTo(tx + 30 * a, ty);
     ctx.stroke();
     ctx.strokeStyle = '#5ac08a';
     ctx.beginPath();
     ctx.moveTo(tx, ty);
-    ctx.lineTo(tx, ty + 26 * a);
+    ctx.lineTo(tx, ty + 30 * a);
     ctx.stroke();
     if (a >= 1) {
       ctx.setLineDash([2, 3]);
       ctx.strokeStyle = t.clay;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
       ctx.lineTo(f.px(STATION_B.x), f.py(STATION_B.y));
@@ -477,62 +639,126 @@ function drawCarry(ctx, w, h, t, local, mode) {
       ctx.setLineDash([]);
     }
   }
-  label(ctx, t, 'arm folded · carrying cube', 10, 16, t.ink2);
-  if (mode === 1) label(ctx, t, 'AprilTag → dock pose', 10, 32, local > 0.8 ? t.clay : t.ink3);
+  drawRobot(ctx, t, f, p.x, p.y, v < 0.01 ? -UP : lerp(heading, UP, phase(v, 0.85, 1)), { cube: true, tread: v * 2.2 });
+  hud(ctx, t, [
+    ['arm folded · carrying cube', t.ink2],
+    mode === 1 && ['AprilTag → dock pose', local > 0.8 ? t.clay : t.ink3],
+  ], h);
 }
 
 // ---------------------------------------------------------------- side view
-// Millimetres: x forward, z up. The table edge is at x = 0.
+// Millimetres: x forward, z up. The front of the place or pick box is x = 0.
+const SIDE = { x0: -600, x1: 250, z1: 440 };
+const BOX_W = 220;
+
 function sideFrame(w, h) {
-  const s = Math.min((w - 20) / 760, (h - 50) / 420);
-  const ox = w * 0.62;
-  const oy = h - 30;
+  const s = Math.min((w - 16) / (SIDE.x1 - SIDE.x0), (h - 34) / SIDE.z1);
+  const ox = (w - (SIDE.x1 - SIDE.x0) * s) / 2 - SIDE.x0 * s;
+  const oy = h - 22;
   return { s, px: (x) => ox + x * s, pz: (z) => oy - z * s };
 }
 
-function drawGround(ctx, t, f, w) {
-  ctx.strokeStyle = t.ink3;
+function drawGround(ctx, t, f, w, h) {
+  drawFloor(ctx, w, f.pz(0));
+  ctx.fillStyle = 'rgba(236, 233, 226, 0.035)';
+  ctx.fillRect(0, f.pz(0), w, h - f.pz(0));
+  ctx.strokeStyle = 'rgba(236, 233, 226, 0.3)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(0, f.pz(0));
-  ctx.lineTo(w, f.pz(0));
+  ctx.moveTo(0, f.pz(0) + 0.5);
+  ctx.lineTo(w, f.pz(0) + 0.5);
   ctx.stroke();
 }
 
 function drawSideTable(ctx, t, f, cubes) {
-  ctx.fillStyle = 'rgba(236, 233, 226, 0.08)';
-  ctx.strokeStyle = 'rgba(236, 233, 226, 0.35)';
+  const x = f.px(0);
+  const y = f.pz(TABLE_H);
+  const w = BOX_W * f.s;
+  const h = TABLE_H * f.s;
+  ctx.fillStyle = C.card;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = C.cardEdge;
   ctx.lineWidth = 1;
-  ctx.fillRect(f.px(0), f.pz(TABLE_H), 320 * f.s, TABLE_H * f.s);
-  ctx.strokeRect(f.px(0), f.pz(TABLE_H), 320 * f.s, TABLE_H * f.s);
-  cubes.forEach(([x, level]) => {
-    ctx.fillStyle = t.cube;
-    ctx.fillRect(f.px(x - CUBE / 2), f.pz(TABLE_H + (level + 1) * CUBE), CUBE * f.s - 1, CUBE * f.s - 1);
-  });
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+  ctx.fillRect(x, y + h * 0.42, w, Math.max(3, 8 * f.s));
+  const paper = Math.max(2, 3 * f.s);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(x - 1, y - paper, w + 2, paper);
+  label(ctx, t, `${TABLE_H} mm`, x + w - 6, y + 14, 'rgba(0, 0, 0, 0.45)', 'right');
+  const size = CUBE * f.s;
+  cubes.forEach(([cx, level]) => cubeAt(ctx, f.px(cx), f.pz(TABLE_H + level * CUBE + CUBE / 2), size - 1));
 }
 
-const SHOULDER = { x: -95, z: 190 };
+const SHOULDER = { x: -95, z: 196 };
 const LINK = 150;
 const GRIP = 70;
 
-// Base, camera and a two-link arm whose gripper points straight down at
-// (gx, gz), the fingertip position. bumper is the front of the base.
+// LIMO from the side with the arm; the gripper points straight down with
+// its fingertips at grip. bumper is the front of the base.
 function drawSideRobot(ctx, t, f, bumper, grip, opts = {}) {
-  const base = { x: bumper - 320, z: 30 };
-  ctx.fillStyle = '#2a2826';
-  ctx.fillRect(f.px(base.x), f.pz(30), 320 * f.s, 30 * f.s);
-  ctx.fillStyle = '#3a3734';
+  const s = f.s;
+  const back = bumper - 320;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  ctx.beginPath();
+  ctx.ellipse(f.px(bumper - 160), f.pz(0) + 2, 175 * s, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Track loop and wheels; the spokes turn with the distance driven.
+  ctx.fillStyle = C.track;
+  rrect(ctx, f.px(back), f.pz(66), 320 * s, 66 * s, 33 * s);
+  ctx.fill();
+  const turn = (opts.tread || 0) / 26;
+  [back + 36, back + 124, bumper - 124, bumper - 36].forEach((wx) => {
+    const cx = f.px(wx);
+    const cy = f.pz(33);
+    ctx.fillStyle = C.wheel;
+    circle(ctx, cx, cy, 24 * s);
+    ctx.fill();
+    ctx.strokeStyle = '#5a5751';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let k = 0; k < 3; k += 1) {
+      const a = turn + (k * Math.PI) / 3;
+      ctx.moveTo(cx - Math.cos(a) * 18 * s, cy - Math.sin(a) * 18 * s);
+      ctx.lineTo(cx + Math.cos(a) * 18 * s, cy + Math.sin(a) * 18 * s);
+    }
+    ctx.stroke();
+  });
+  // Body, lidar window and camera at the front, screen at the back.
+  ctx.fillStyle = C.body;
   ctx.strokeStyle = t.clay;
-  ctx.lineWidth = 1.5;
-  ctx.fillRect(f.px(base.x), f.pz(130), 320 * f.s, 100 * f.s);
-  ctx.strokeRect(f.px(base.x), f.pz(130), 320 * f.s, 100 * f.s);
-  // Camera on the front.
-  ctx.fillStyle = t.ink2;
-  ctx.fillRect(f.px(bumper - 30), f.pz(160), 26 * f.s, 18 * f.s);
-  // Arm.
+  ctx.lineWidth = 1.2;
+  rrect(ctx, f.px(back + 10), f.pz(134), 300 * s, 70 * s, 6 * s);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#151413';
+  rrect(ctx, f.px(bumper - 16), f.pz(108), 12 * s, 20 * s, 2);
+  ctx.fill();
+  ctx.fillStyle = '#6a6761';
+  rrect(ctx, f.px(bumper - 34), f.pz(158), 28 * s, 24 * s, 3 * s);
+  ctx.fill();
+  ctx.fillStyle = '#111';
+  circle(ctx, f.px(bumper - 8), f.pz(146), 4 * s);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(f.px(back + 34), f.pz(134));
+  ctx.rotate(-0.25);
+  ctx.fillStyle = C.screen;
+  ctx.strokeStyle = '#4a6a8a';
+  ctx.lineWidth = 1;
+  rrect(ctx, -6 * s, -66 * s, 12 * s, 66 * s, 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  // Arm: column, two links with round joints, wrist and gripper.
   const sh = { x: bumper + SHOULDER.x, z: SHOULDER.z };
-  ctx.fillStyle = '#d9d6cf';
-  ctx.fillRect(f.px(sh.x - 18), f.pz(sh.z), 36 * f.s, (sh.z - 130) * f.s);
+  ctx.fillStyle = C.arm;
+  rrect(ctx, f.px(sh.x - 24), f.pz(sh.z + 4), 48 * s, (sh.z + 4 - 134) * s, 6 * s);
+  ctx.fill();
+  ctx.strokeStyle = C.joint;
+  ctx.lineWidth = 1;
+  ctx.stroke();
   const wrist = { x: grip.x, z: grip.z + GRIP };
   const dx = wrist.x - sh.x;
   const dz = wrist.z - sh.z;
@@ -541,35 +767,47 @@ function drawSideRobot(ctx, t, f, bumper, grip, opts = {}) {
   const bend = Math.acos(d / (2 * LINK));
   const elbow = { x: sh.x + Math.cos(base0 + bend) * LINK, z: sh.z + Math.sin(base0 + bend) * LINK };
   const wr = { x: elbow.x + Math.cos(base0 - bend) * LINK, z: elbow.z + Math.sin(base0 - bend) * LINK };
-  ctx.strokeStyle = '#d9d6cf';
   ctx.lineCap = 'round';
-  ctx.lineWidth = Math.max(4, 22 * f.s);
-  ctx.beginPath();
-  ctx.moveTo(f.px(sh.x), f.pz(sh.z));
-  ctx.lineTo(f.px(elbow.x), f.pz(elbow.z));
-  ctx.lineTo(f.px(wr.x), f.pz(wr.z));
-  ctx.stroke();
-  ctx.lineWidth = Math.max(3, 14 * f.s);
-  ctx.beginPath();
-  ctx.moveTo(f.px(wr.x), f.pz(wr.z));
-  ctx.lineTo(f.px(wr.x), f.pz(wr.z - GRIP + 14));
-  ctx.stroke();
-  ctx.lineCap = 'butt';
-  // Fingers.
-  const open = opts.open ?? 1;
-  const gap = CUBE / 2 + 2 + open * 12;
-  ctx.strokeStyle = t.ink1;
-  ctx.lineWidth = 2;
-  [-1, 1].forEach((side) => {
+  [
+    [sh, elbow, 28],
+    [elbow, wr, 23],
+  ].forEach(([a, b, width]) => {
     ctx.beginPath();
-    ctx.moveTo(f.px(wr.x + side * gap), f.pz(wr.z - GRIP + 16));
-    ctx.lineTo(f.px(wr.x + side * gap), f.pz(wr.z - GRIP - CUBE * 0.1));
+    ctx.moveTo(f.px(a.x), f.pz(a.z));
+    ctx.lineTo(f.px(b.x), f.pz(b.z));
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.lineWidth = width * s + 3;
+    ctx.stroke();
+    ctx.strokeStyle = C.arm;
+    ctx.lineWidth = width * s;
     ctx.stroke();
   });
-  if (opts.cube) {
-    ctx.fillStyle = t.cube;
-    ctx.fillRect(f.px(wr.x - CUBE / 2), f.pz(wr.z - GRIP + CUBE * 0.9), CUBE * f.s, CUBE * f.s);
-  }
+  ctx.lineCap = 'butt';
+  [sh, elbow, wr].forEach((j) => {
+    ctx.fillStyle = C.arm;
+    circle(ctx, f.px(j.x), f.pz(j.z), 17 * s);
+    ctx.fill();
+    ctx.strokeStyle = C.joint;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#c9c5bd';
+    circle(ctx, f.px(j.x), f.pz(j.z), 6 * s);
+    ctx.fill();
+  });
+  // Gripper housing and two fingers.
+  const housingBottom = wr.z - GRIP + 22;
+  ctx.fillStyle = '#3a3835';
+  rrect(ctx, f.px(wr.x - 20), f.pz(wr.z - 12), 40 * s, (wr.z - 12 - housingBottom) * s, 3 * s);
+  ctx.fill();
+  const open = opts.open ?? 1;
+  const gap = CUBE / 2 + 1 + open * 12;
+  ctx.fillStyle = '#d0ccc4';
+  [-1, 1].forEach((side) => {
+    const fx = side > 0 ? wr.x + gap : wr.x - gap - 6;
+    rrect(ctx, f.px(fx), f.pz(housingBottom), 6 * s, (housingBottom - (wr.z - GRIP - CUBE * 0.1)) * s, 1.5);
+    ctx.fill();
+  });
+  if (opts.cube) cubeAt(ctx, f.px(wr.x), f.pz(wr.z - GRIP + CUBE * 0.4), CUBE * s - 1);
 }
 
 function bracket(ctx, t, f, x0, x1, z, text, colour) {
@@ -583,46 +821,56 @@ function bracket(ctx, t, f, x0, x1, z, text, colour) {
   ctx.moveTo(f.px(x1), f.pz(z) - 4);
   ctx.lineTo(f.px(x1), f.pz(z) + 4);
   ctx.stroke();
-  label(ctx, t, text, f.px(Math.min(x0, x1)), f.pz(z) - 7, colour);
+  if (!text) return;
+  // Right-align the text to the bracket end when it would run off the canvas.
+  ctx.font = `500 10px ${t.mono}`;
+  const left = f.px(Math.min(x0, x1)) + 2;
+  if (left + ctx.measureText(text).width > ctx.canvas.clientWidth - 4) {
+    label(ctx, t, text, Math.min(f.px(Math.max(x0, x1)), ctx.canvas.clientWidth - 4), f.pz(z) - 7, colour, 'right');
+  } else {
+    label(ctx, t, text, left, f.pz(z) - 7, colour);
+  }
 }
 
 const CUBE_X = 110;
 const DOCKED = -18;
-const FOLD = (bumper) => ({ x: bumper - 40, z: 330 });
+const FOLD = (bumper) => ({ x: bumper - 60, z: 260 });
 
 function drawDock(ctx, w, h, t, local) {
   const f = sideFrame(w, h);
-  drawGround(ctx, t, f, w);
+  drawGround(ctx, t, f, w, h);
   drawSideTable(ctx, t, f, [[CUBE_X, 0]]);
   const bumper = lerp(-300, DOCKED, phase(local, 0.08, 0.7));
-  const cam = bumper - 17;
+  const cam = bumper - 8;
   // Camera blind zone: closer than 0.30 m from the camera.
-  ctx.fillStyle = 'rgba(224, 90, 90, 0.08)';
-  ctx.fillRect(f.px(cam), f.pz(400), 300 * f.s, 400 * f.s);
+  ctx.fillStyle = 'rgba(224, 90, 90, 0.07)';
+  ctx.fillRect(f.px(cam), f.pz(422), 300 * f.s, 422 * f.s);
   const sees = CUBE_X - cam > 300;
-  bracket(ctx, t, f, cam, cam + 300, 395, 'camera blind < 0.30 m', t.laser);
-  bracket(ctx, t, f, bumper, bumper + 240, 365, 'arm reach ≈ 0.24 m', t.ink2);
-  // Bumper guard from the laser scan.
-  ctx.fillStyle = 'rgba(217, 122, 74, 0.18)';
-  ctx.fillRect(f.px(bumper), f.pz(60), 72 * f.s, 40 * f.s);
-  ctx.strokeStyle = t.laser;
+  bracket(ctx, t, f, cam, cam + 300, 418, 'camera blind < 0.30 m', t.laser);
+  bracket(ctx, t, f, bumper, bumper + 240, 358, 'arm reach ≈ 0.24 m', t.ink2);
+  // Laser rays to the box front and the bumper guard zone.
+  ctx.strokeStyle = 'rgba(224, 90, 90, 0.5)';
   ctx.lineWidth = 0.8;
-  for (let k = 0; k < 4; k += 1) {
+  for (let k = 0; k < 5; k += 1) {
     ctx.beginPath();
-    ctx.moveTo(f.px(bumper), f.pz(80));
-    ctx.lineTo(f.px(Math.min(0, bumper + 300)), f.pz(80 - 12 + k * 8));
+    ctx.moveTo(f.px(bumper - 4), f.pz(98));
+    ctx.lineTo(f.px(0), f.pz(70 + k * 14));
     ctx.stroke();
   }
-  drawSideRobot(ctx, t, f, bumper, FOLD(bumper), { open: 1 });
-  label(ctx, t, sees ? 'camera: cube in view' : 'camera: out of range · odometry only', 10, 16, sees ? t.ink2 : t.clay);
-  label(ctx, t, `odom ${((bumper + 300) / 1000).toFixed(3)} m`, 10, 32, t.ink3);
-  label(ctx, t, `guard 72 mm`, f.px(bumper), f.pz(60) + 14, t.clay);
-  if (local > 0.72) label(ctx, t, 'stopped', 10, 48, t.clay);
+  ctx.fillStyle = 'rgba(217, 122, 74, 0.22)';
+  ctx.fillRect(f.px(bumper), f.pz(118), 72 * f.s, 40 * f.s);
+  label(ctx, t, 'guard 72 mm', f.px(bumper) + 2, f.pz(78) + 12, t.clay);
+  drawSideRobot(ctx, t, f, bumper, FOLD(bumper), { open: 1, tread: bumper + 300 });
+  hud(ctx, t, [
+    [sees ? 'camera: cube in view' : 'camera: out of range · odometry only', sees ? t.ink2 : t.clay],
+    [`odom ${((bumper + 300) / 1000).toFixed(3)} m`, t.ink3],
+    local > 0.72 && ['stopped', t.clay],
+  ]);
 }
 
 function drawGrasp(ctx, w, h, t, local, mode, now) {
   const f = sideFrame(w, h);
-  drawGround(ctx, t, f, w);
+  drawGround(ctx, t, f, w, h);
   const top = TABLE_H + CUBE;
   const down = phase(local, 0.08, 0.3);
   const close = phase(local, 0.3, 0.42);
@@ -632,18 +880,18 @@ function drawGrasp(ctx, w, h, t, local, mode, now) {
   const holding = close > 0.5;
   drawSideTable(ctx, t, f, holding ? [] : [[CUBE_X, 0]]);
   drawSideRobot(ctx, t, f, DOCKED, { x: CUBE_X, z }, { open: 1 - close, cube: holding });
-  if (lift > 0) bracket(ctx, t, f, CUBE_X + 40, CUBE_X + 40, 0, '', t.ink3);
   if (lift > 0.2) {
-    ctx.strokeStyle = t.ink3;
+    const x = CUBE_X + 40;
+    ctx.strokeStyle = t.ink2;
     ctx.setLineDash([2, 3]);
     ctx.beginPath();
-    ctx.moveTo(f.px(CUBE_X + 30), f.pz(TABLE_H));
-    ctx.lineTo(f.px(CUBE_X + 30), f.pz(TABLE_H + 50 * lift));
+    ctx.moveTo(f.px(x), f.pz(TABLE_H));
+    ctx.lineTo(f.px(x), f.pz(TABLE_H + 50 * lift));
     ctx.stroke();
     ctx.setLineDash([]);
-    label(ctx, t, `${Math.round(50 * lift)} mm`, f.px(CUBE_X + 36), f.pz(TABLE_H + 25 * lift) + 4, t.ink2);
+    label(ctx, t, `${Math.round(50 * lift)} mm`, f.px(x) + 6, f.pz(TABLE_H + 25 * lift) + 4, t.ink2);
   }
-  // Gripper readback panel.
+  // Gripper readback.
   let value = 100;
   let state = 'open';
   if (close > 0) {
@@ -658,15 +906,17 @@ function drawGrasp(ctx, w, h, t, local, mode, now) {
     value = 37;
     state = '37 → holding a cube';
   }
-  label(ctx, t, 'MoveIt 2 · top-down grasp', 10, 16, t.ink2);
-  label(ctx, t, `gripper readback ${value}`, 10, 32, local > 0.76 ? t.clay : t.ink2);
-  label(ctx, t, state, 10, 48, local > 0.76 ? t.clay : t.ink3);
-  label(ctx, t, '0 = closed on air', 10, 64, t.ink3);
+  hud(ctx, t, [
+    ['MoveIt 2 · top-down grasp', t.ink2],
+    [`gripper readback ${value}`, local > 0.76 ? t.clay : t.ink2],
+    [state, local > 0.76 ? t.clay : t.ink3],
+    ['0 = closed on air', t.ink3],
+  ]);
 }
 
 function drawPlace(ctx, w, h, t, local, mode) {
   const f = sideFrame(w, h);
-  drawGround(ctx, t, f, w);
+  drawGround(ctx, t, f, w, h);
   const level = 2;
   const target = TABLE_H + level * CUBE + CUBE * 0.1;
   const reach = phase(local, 0.04, 0.22);
@@ -686,21 +936,24 @@ function drawPlace(ctx, w, h, t, local, mode) {
     [CUBE_X, 1],
   ];
   if (released) stack.push([CUBE_X, 2]);
-  drawSideTable(ctx, t, f, stack);
-  drawSideRobot(ctx, t, f, DOCKED, { x: gx, z: gz }, { open, cube: !released });
   if (mode === 0 && reach >= 1) {
     // Alignment check above the stack.
-    ctx.setLineDash([2, 3]);
+    ctx.setLineDash([3, 3]);
     ctx.strokeStyle = t.clay;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(f.px(CUBE_X), f.pz(hoverZ + 10));
-    ctx.lineTo(f.px(CUBE_X), f.pz(TABLE_H));
+    ctx.moveTo(f.px(CUBE_X), f.pz(hoverZ - 4));
+    ctx.lineTo(f.px(CUBE_X), f.pz(TABLE_H + 2 * CUBE));
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  label(ctx, t, `cube ${level + 1} of 3 · stack ${released ? 3 : 2} high`, 10, 16, t.ink2);
-  label(ctx, t, ['hover: check alignment', 'lower onto the stack', 'open, then fold back'][mode], 10, 32, t.clay);
-  label(ctx, t, `table ${TABLE_H} mm · cube ${CUBE} mm`, 10, 48, t.ink3);
+  drawSideTable(ctx, t, f, stack);
+  drawSideRobot(ctx, t, f, DOCKED, { x: gx, z: gz }, { open, cube: !released });
+  hud(ctx, t, [
+    [`cube ${level + 1} of 3 · stack ${released ? 3 : 2} high`, t.ink2],
+    [['hover: check alignment', 'lower onto the stack', 'open, then fold back'][mode], t.clay],
+    [`table ${TABLE_H} mm · cube ${CUBE} mm`, t.ink3],
+  ]);
 }
 
 export default function MissionTour() {
