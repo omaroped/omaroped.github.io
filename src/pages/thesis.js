@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import HeroSlideshow from '../components/HeroSlideshow';
+import MissionTour from '../components/MissionTour';
 import PipelineScrolly from '../components/PipelineScrolly';
 import Key from '../components/Key';
 import StackChart from '../components/StackChart';
@@ -16,35 +16,6 @@ import styles from './index.module.css';
 // batches, or the hardware calibration register. Nothing is estimated.
 // The three-cube photos taken by hand after the last mission are deliberately
 // NOT used here: only robot results are shown.
-
-// One mission in order; captions shortened from the figures further down.
-const heroSlides = [
-  {
-    src: '/img/thesis/pick-full-view.jpg',
-    alt: 'The robot at the pick table with its arm reaching down for a cube',
-    caption: 'Tracked base, 6-DoF arm, depth camera and compute, all onboard',
-  },
-  {
-    src: '/img/thesis/pick-centred.jpg',
-    alt: 'The gripper closed on a cube at the pick table',
-    caption: 'The cube sits centred between the fingers',
-  },
-  {
-    src: '/img/thesis/carry.jpg',
-    alt: 'The robot driving between the tables with the arm folded up',
-    caption: 'Arm folded up, carrying the cube to the place table',
-  },
-  {
-    src: '/img/thesis/table-b-two-cubes.jpg',
-    alt: 'The arm hovering over the place table before releasing a cube',
-    caption: 'The hover pose, where the alignment is checked before the fingers open',
-  },
-  {
-    src: '/img/thesis/place-cube2.jpg',
-    alt: 'The arm placing the second cube on top of the first on the place table',
-    caption: 'Placing the second cube on the first, about 1 mm back from centre',
-  },
-];
 
 const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
 const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
@@ -136,7 +107,7 @@ function Hero() {
               </Link>
             </div>
           </div>
-          <HeroSlideshow slides={heroSlides} ratio="4 / 5" maxWidth="440px" />
+          <DemoVideo />
         </div>
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>
@@ -151,6 +122,9 @@ function Hero() {
             <div className={styles.statNumber}>7 of 10</div>
             <div className={styles.statLabel}>of the last real-robot missions built a full stack in one start</div>
           </div>
+        </div>
+        <div style={{ margin: '3rem auto 0' }}>
+          <MissionTour />
         </div>
       </div>
     </header>
@@ -186,16 +160,15 @@ function Task() {
           caption="The whole machine: tracked base, 6-DoF arm, depth camera and compute, all onboard"
         />
       </div>
-      <DemoVideo />
     </Block>
   );
 }
 
 function DemoVideo() {
-  const src = useBaseUrl('/img/thesis/limo-demo.mp4');
-  const poster = useBaseUrl('/img/thesis/limo-demo-poster.jpg');
+  const src = useBaseUrl('/img/thesis/mission-demo.mp4');
+  const poster = useBaseUrl('/img/thesis/mission-demo-poster.jpg');
   return (
-    <figure id="video" style={{ margin: '40px auto 0', maxWidth: '360px' }}>
+    <figure id="video" style={{ margin: 0 }}>
       <video
         src={src}
         poster={poster}
@@ -204,7 +177,7 @@ function DemoVideo() {
         loop
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         style={{
           width: '100%',
           borderRadius: '12px',
@@ -214,7 +187,7 @@ function DemoVideo() {
         }}
       />
       <figcaption style={{ ...muted, marginTop: '8px', textAlign: 'center' }}>
-        The real robot: approach at 4&times;, grasp in real time, drive at 6&times;, placing in real time
+        The full real-robot mission, all three cubes in one start: driving at up to 4&times;, picking and placing at 2&times;
       </figcaption>
     </figure>
   );

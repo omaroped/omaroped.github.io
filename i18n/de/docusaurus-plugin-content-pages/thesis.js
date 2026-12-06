@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import HeroSlideshow from '@site/src/components/HeroSlideshow';
+import MissionTour from '@site/src/components/MissionTour';
 import PipelineScrolly from '@site/src/components/PipelineScrolly';
 import Key from '@site/src/components/Key';
 import StackChart from '@site/src/components/StackChart';
@@ -16,35 +16,6 @@ import styles from '@site/src/pages/index.module.css';
 // evaluation files and the calibration register. Nothing is estimated.
 // The three-cube photos taken by hand after the last mission are deliberately
 // NOT used here: only robot results are shown. Keep both pages in step.
-
-// One mission in order; captions shortened from the figures further down.
-const heroSlides = [
-  {
-    src: '/img/thesis/pick-full-view.jpg',
-    alt: 'Der Roboter am Aufnahmetisch, der Arm greift nach unten zu einem Würfel',
-    caption: 'Kettenfahrwerk, 6-DoF-Arm, Tiefenkamera und Rechner, alles an Bord',
-  },
-  {
-    src: '/img/thesis/pick-centred.jpg',
-    alt: 'Der Greifer geschlossen um einen Würfel am Aufnahmetisch',
-    caption: 'Der Würfel sitzt mittig zwischen den Fingern',
-  },
-  {
-    src: '/img/thesis/carry.jpg',
-    alt: 'Der Roboter fährt mit eingeklapptem Arm zwischen den Tischen',
-    caption: 'Arm eingeklappt, der Würfel wird zum Ablagetisch gebracht',
-  },
-  {
-    src: '/img/thesis/table-b-two-cubes.jpg',
-    alt: 'Der Arm schwebt über dem Ablagetisch, bevor er einen Würfel loslässt',
-    caption: 'Die Schwebepose, in der die Ausrichtung geprüft wird, bevor sich die Finger öffnen',
-  },
-  {
-    src: '/img/thesis/place-cube2.jpg',
-    alt: 'Der Arm setzt den zweiten Würfel auf den ersten auf dem Ablagetisch',
-    caption: 'Der zweite Würfel wird auf den ersten gesetzt, etwa 1 mm hinter der Mitte',
-  },
-];
 
 const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
 const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
@@ -136,7 +107,7 @@ function Hero() {
               </Link>
             </div>
           </div>
-          <HeroSlideshow slides={heroSlides} ratio="4 / 5" maxWidth="440px" />
+          <DemoVideo />
         </div>
         <div className={styles.statsGrid}>
           <div className={styles.statCard}>
@@ -151,6 +122,9 @@ function Hero() {
             <div className={styles.statNumber}>7 von 10</div>
             <div className={styles.statLabel}>der letzten Missionen am echten Roboter bauten einen vollen Stapel in einem Start</div>
           </div>
+        </div>
+        <div style={{ margin: '3rem auto 0' }}>
+          <MissionTour />
         </div>
       </div>
     </header>
@@ -186,16 +160,15 @@ function Task() {
           caption="Die ganze Maschine: Kettenfahrwerk, 6-DoF-Arm, Tiefenkamera und Rechner, alles an Bord"
         />
       </div>
-      <DemoVideo />
     </Block>
   );
 }
 
 function DemoVideo() {
-  const src = useBaseUrl('/img/thesis/limo-demo.mp4');
-  const poster = useBaseUrl('/img/thesis/limo-demo-poster.jpg');
+  const src = useBaseUrl('/img/thesis/mission-demo.mp4');
+  const poster = useBaseUrl('/img/thesis/mission-demo-poster.jpg');
   return (
-    <figure id="video" style={{ margin: '40px auto 0', maxWidth: '360px' }}>
+    <figure id="video" style={{ margin: 0 }}>
       <video
         src={src}
         poster={poster}
@@ -204,7 +177,7 @@ function DemoVideo() {
         loop
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         style={{
           width: '100%',
           borderRadius: '12px',
@@ -214,7 +187,7 @@ function DemoVideo() {
         }}
       />
       <figcaption style={{ ...muted, marginTop: '8px', textAlign: 'center' }}>
-        Der echte Roboter: Anfahrt in 4&times;, Greifen in Echtzeit, Fahrt in 6&times;, Ablegen in Echtzeit
+        Die ganze Mission am echten Roboter, alle drei Würfel in einem Start: Fahrt bis 4&times;, Greifen und Ablegen in 2&times;
       </figcaption>
     </figure>
   );
