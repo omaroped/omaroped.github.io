@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import StackingRobot from '../components/StackingRobot';
 import Key from '../components/Key';
+import { AtAGlance, AiEngineering, SkillsWithProof } from '../components/Recruiter';
 import styles from './index.module.css';
 
 // Every statement on this page is backed by the bachelor thesis, the NanoSen
@@ -58,6 +59,8 @@ function HeroHeader() {
             Contact
           </a>
         </div>
+
+        <AtAGlance />
 
         <StackingRobot />
 
@@ -235,40 +238,13 @@ function ProjectsSection() {
         <SectionHeader
           pill="Projects"
           title="Smaller university projects"
-          desc="Short course and lab projects alongside the two above. Happy to go into detail on any of them."
+          desc="Short course and lab projects alongside the projects above. Happy to go into detail on any of them."
         />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
           {projects.map((p) => (
             <div key={p.title} className={styles.card} style={{ padding: '20px' }}>
               <div style={{ fontWeight: 500, color: 'var(--ink-1)', marginBottom: '6px' }}>{p.title}</div>
               <div style={muted}>{p.desc}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SkillsSection() {
-  const skillGroups = [
-    { category: 'Programming', skills: ['Python', 'C / C++ (microcontrollers)', 'MATLAB', 'Bash'] },
-    { category: 'Robotics', skills: ['ROS 2 Humble', 'Nav2', 'MoveIt 2', 'Gazebo', 'TF2', 'URDF'] },
-    { category: 'Embedded & tools', skills: ['ESP32', 'Raspberry Pi', 'I2C / SPI / UART', 'SolidWorks', 'Git', 'Linux'] },
-    { category: 'Languages', skills: ['Arabic (native)', 'English (C1)', 'German (B1)'] },
-  ];
-
-  return (
-    <section id="skills" className={styles.sectionAlt}>
-      <div className="container" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        <SectionHeader pill="Skills" title="Tools I have used in projects" />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-          {skillGroups.map((group) => (
-            <div key={group.category} className={styles.card} style={{ padding: '20px' }}>
-              <h3 style={{ fontSize: '1.05rem', color: 'var(--ink-1)', fontWeight: 500, marginBottom: '12px' }}>
-                {group.category}
-              </h3>
-              <Tags items={group.skills} />
             </div>
           ))}
         </div>
@@ -309,8 +285,9 @@ export default function Home() {
       <main>
         <ThesisSection />
         <ExperienceSection />
+        <AiEngineering />
         <ProjectsSection />
-        <SkillsSection />
+        <SkillsWithProof />
         <ContactSection />
       </main>
     </Layout>

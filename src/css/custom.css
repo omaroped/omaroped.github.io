@@ -148,3 +148,8 @@ mark.kw {
     transform: translateY(0);
   }
 }
+
+/* In-page links land below the fixed navbar. */
+section[id] {
+  scroll-margin-top: var(--ifm-navbar-height);
+}

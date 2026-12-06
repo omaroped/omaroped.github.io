@@ -1,0 +1,180 @@
+/* At a glance */
+.glance {
+  margin: 0 0 2.5rem;
+  padding: 20px 22px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.glanceTitle {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--clay);
+  margin: 0 0 14px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px 28px;
+  margin: 0;
+}
+
+.fact dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.reach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+/* AI engineering */
+.body {
+  color: var(--ink-2);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+ul.body {
+  padding-left: 20px;
+}
+
+ul.body li {
+  margin-bottom: 6px;
+}
+
+.miniStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 8px 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.miniNumber {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: var(--ink-1);
+  line-height: 1.2;
+}
+
+.miniLabel {
+  font-size: 0.85rem;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 20px;
+}
+
+.note {
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+
+/* Skills with proof */
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.groupTitle {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-1);
+  margin-bottom: 10px;
+}
+
+.skillList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.skillRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.skillRow:first-child {
+  border-top: 0;
+}
+
+.skillName {
+  flex: 0 0 auto;
+  max-width: 62%;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.proofs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.proofs > * {
+  white-space: nowrap;
+}
+
+.proof {
+  color: var(--clay);
+}
+
+.proof::after {
+  content: ' →';
+}
+
+.proofPlain {
+  color: var(--ink-3);
+}
+
+@media (max-width: 600px) {
+  .glance {
+    padding: 16px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

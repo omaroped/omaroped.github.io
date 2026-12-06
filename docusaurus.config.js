@@ -66,6 +66,7 @@ const config = {
           {to: '/thesis', label: 'Thesis', position: 'left'},
           {to: '/nanosen', label: 'NanoSen', position: 'left'},
           {to: '/#experience', label: 'Experience', position: 'left'},
+          {to: '/#ai-engineering', label: 'AI engineering', position: 'left'},
           {to: '/#skills', label: 'Skills', position: 'left'},
           {to: '/#contact', label: 'Contact', position: 'left'},
           {type: 'localeDropdown', position: 'right'},
