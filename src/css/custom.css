@@ -178,3 +178,8 @@ mark.kw {
 section[id] {
   scroll-margin-top: var(--ifm-navbar-height);
 }
+
+/* Project pages also have the sticky section row (src/components/PageNav.js). */
+body:has(.page-nav) section[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 44px);
+}

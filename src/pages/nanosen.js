@@ -5,6 +5,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '../components/HeroSlideshow';
 import InsoleLive from '../components/InsoleLive';
 import Key from '../components/Key';
+import More from '../components/More';
+import PageNav from '../components/PageNav';
 import styles from './index.module.css';
 
 // Project showcase for the NanoSen practical semester. Every statement is
@@ -161,10 +163,8 @@ function Overview() {
       <div style={grid2}>
         <div className={styles.card}>
           <p style={{ ...text, marginTop: 0 }}>
-            Force sensors in the insole are read by NanoSen&apos;s sensor board. The board sends the values
-            over <Key>I2C</Key> to a small <Key>ESP32</Key> microcontroller, which passes them on to a computer by USB cable or
-            over Wi-Fi. On the computer, my app turns the numbers into a live picture of where the foot is
-            pressing.
+            Insole sensors &rarr; NanoSen&apos;s sensor board &rarr; <Key>I2C</Key> &rarr; <Key>ESP32</Key> &rarr; USB or Wi-Fi &rarr; my
+            app, which shows live where the foot is pressing.
           </p>
           <p style={{ ...text, marginBottom: '20px' }}>
             When I started, the team had a set of separate test scripts. I turned them into one <Key>modular</Key>
@@ -200,9 +200,11 @@ function Hardware() {
       <div className={styles.card}>
         <h3 style={h3}>Finding the right microcontroller</h3>
         <p style={{ ...text, marginTop: 0 }}>
-          The path to a working wireless link was not straight, and I learned the most from it:
+          Two boards were lost before the final choice, a Seeed XIAO ESP32 on a LiPo battery. Lesson: check{' '}
+          <Key>logic levels</Key> and <Key>power rails</Key> before connecting anything.
         </p>
-        <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
+        <More>
+        <ul style={{ paddingLeft: '20px' }}>
           <li>
             <strong>ESP8266, attempt 1 and 2:</strong> one board was lost to a short circuit, the next to a
             5 V / 3.3 V voltage mismatch. Lesson: check <Key>logic levels</Key> and <Key>power rails</Key> before connecting
@@ -216,6 +218,7 @@ function Hardware() {
             Wi-Fi on one chip, running from a LiPo battery.
           </li>
         </ul>
+        </More>
         <Tags items={['Soldering', 'Prototyping', 'Debugging hardware', 'Power and logic levels', 'LiPo battery']} />
       </div>
     </Block>
@@ -312,10 +315,14 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>Sensor layout editor</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Drag and drop each sensor onto its real place on the insole, with undo and redo, and save the
-            layout as JSON. The insole outline is taken from the image&apos;s transparency, so any insole
-            shape can be loaded.
+            Drag each sensor to its real place on the insole and save the layout as JSON.
           </p>
+          <More>
+            <p>
+              With undo and redo. The insole outline is taken from the image&apos;s transparency, so any insole
+              shape can be loaded.
+            </p>
+          </More>
         </div>
         <Figure src="app-sensor-layout.jpg" alt="Sensor layout editor in the app" caption="Sensor layout editor" />
 
@@ -337,8 +344,7 @@ function App() {
             (RBF) interpolation</Key> on a 220 × 220 grid, clipped to the insole shape.
           </p>
           <p style={{ ...text, marginBottom: 0 }}>
-            The first version was too slow to feel live. Rewriting the maths as <Key>vectorised NumPy</Key> took it from
-            about 50 ms to about 5 ms per frame.
+            Rewritten as <Key>vectorised NumPy</Key>: about 50 ms down to about 5 ms per frame.
           </p>
         </div>
         <Figure src="app-heatmap.jpg" alt="2D pressure heatmap of the insole" caption="2D pressure heatmap" />
@@ -346,10 +352,14 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>3D view</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            The insole outline is turned into a triangle mesh (<Key>Delaunay triangulation</Key>, with triangles outside
-            the shape filtered out). Each sensor then pushes the surface down with a Gaussian shape, so you
-            can see the foot&apos;s load as a 3D surface that moves in real time.
+            The foot&apos;s load as a 3D surface that moves in real time, built on a <Key>Delaunay triangulation</Key> of the insole.
           </p>
+          <More>
+            <p>
+              Triangles outside the insole shape are filtered out. Each sensor then pushes the surface down with a
+              Gaussian shape.
+            </p>
+          </More>
         </div>
         <Figure src="app-3d-mesh.jpg" alt="3D deformation view of the insole" caption="3D deformation view" />
       </div>
@@ -375,12 +385,16 @@ function Calibration() {
               <Key>Five-parameter logistic (5PL)</Key> curve fit with <Key>SciPy</Key>, a model often used for sensors whose
               response flattens out at high load.
             </li>
-            <li>Outliers are removed first with the <Key>median absolute deviation (MAD)</Key>.</li>
-            <li>
-              The fit starts from several initial guesses with bounded parameters, and falls back to a
-              polynomial if the 5PL fit does not converge.
-            </li>
           </ul>
+          <More>
+            <ul style={{ paddingLeft: '20px' }}>
+              <li>Outliers are removed first with the <Key>median absolute deviation (MAD)</Key>.</li>
+              <li>
+                The fit starts from several initial guesses with bounded parameters, and falls back to a
+                polynomial if the 5PL fit does not converge.
+              </li>
+            </ul>
+          </More>
           <Tags items={['Curve fitting', 'SciPy optimize', 'Robust statistics', 'Sensor calibration']} />
         </div>
         <Figure src="app-calibration.jpg" alt="Calibration curve fitted to sensor data" caption="Calibration curve" />
@@ -450,6 +464,19 @@ export default function NanoSen() {
       description="Practical semester at NanoSen GmbH: hand-built wireless insole prototype, ESP32 firmware in C with ESP-IDF, and a Python app with live 2D heatmap and 3D view."
     >
       <Hero />
+      <PageNav
+        label="Sections of this page"
+        items={[
+          { id: 'overview', text: 'Overview' },
+          { id: 'hardware', text: 'Hardware' },
+          { id: 'firmware', text: 'Firmware' },
+          { id: 'architecture', text: 'Software design' },
+          { id: 'app', text: 'The app' },
+          { id: 'calibration', text: 'Calibration' },
+          { id: 'performance', text: 'Performance' },
+          { id: 'learned', text: 'Takeaways' },
+        ]}
+      />
       <main>
         <Overview />
         <Hardware />

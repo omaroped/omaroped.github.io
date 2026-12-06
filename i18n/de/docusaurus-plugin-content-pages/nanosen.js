@@ -5,6 +5,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroSlideshow from '@site/src/components/HeroSlideshow';
 import InsoleLive from '@site/src/components/InsoleLive';
 import Key from '@site/src/components/Key';
+import More from '@site/src/components/More';
+import PageNav from '@site/src/components/PageNav';
 import styles from '@site/src/pages/index.module.css';
 
 // German copy of src/pages/nanosen.js. Same facts as the English page, which is
@@ -161,10 +163,8 @@ function Overview() {
       <div style={grid2}>
         <div className={styles.card}>
           <p style={{ ...text, marginTop: 0 }}>
-            Die Kraftsensoren in der Sohle werden von der Sensorplatine von NanoSen ausgelesen. Die Platine
-            schickt die Werte über <Key>I2C</Key> an einen kleinen <Key>ESP32</Key>-Mikrocontroller, der sie per USB-Kabel
-            oder WLAN an einen Computer weitergibt. Auf dem Computer macht meine App aus den Zahlen ein Live-Bild
-            davon, wo der Fuß drückt.
+            Sohlensensoren &rarr; Sensorplatine von NanoSen &rarr; <Key>I2C</Key> &rarr; <Key>ESP32</Key> &rarr; USB oder WLAN &rarr;
+            meine App, die live zeigt, wo der Fuß drückt.
           </p>
           <p style={{ ...text, marginBottom: '20px' }}>
             Zu Beginn hatte das Team eine Reihe einzelner Testskripte. Ich habe daraus eine <Key>modulare</Key>{' '}
@@ -200,9 +200,11 @@ function Hardware() {
       <div className={styles.card}>
         <h3 style={h3}>Den passenden Mikrocontroller finden</h3>
         <p style={{ ...text, marginTop: 0 }}>
-          Der Weg zu einer funktionierenden Funkverbindung war nicht geradlinig, und genau daraus habe ich am meisten gelernt:
+          Zwei Boards gingen verloren vor der endgültigen Wahl, einem Seeed XIAO ESP32 mit LiPo-Akku. Lektion:{' '}
+          <Key>Logikpegel</Key> und <Key>Versorgungsspannungen</Key> prüfen, bevor man etwas anschließt.
         </p>
-        <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
+        <More>
+        <ul style={{ paddingLeft: '20px' }}>
           <li>
             <strong>ESP8266, Versuch 1 und 2:</strong> ein Board ging durch einen Kurzschluss verloren, das
             nächste durch einen Spannungskonflikt zwischen 5 V und 3,3 V. Lektion: <Key>Logikpegel</Key> und{' '}
@@ -216,6 +218,7 @@ function Hardware() {
             WLAN auf einem Chip, betrieben mit einem LiPo-Akku.
           </li>
         </ul>
+        </More>
         <Tags items={['Löten', 'Prototypenbau', 'Hardware-Fehlersuche', 'Spannung und Logikpegel', 'LiPo-Akku']} />
       </div>
     </Block>
@@ -312,10 +315,14 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>Editor für die Sensoranordnung</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Jeden Sensor per Drag-and-drop an seinen echten Platz auf der Sohle ziehen, mit Rückgängig und
-            Wiederholen, und die Anordnung als JSON speichern. Der Sohlenumriss wird aus der Transparenz des
-            Bildes gewonnen, sodass jede Sohlenform geladen werden kann.
+            Jeden Sensor an seinen echten Platz auf der Sohle ziehen und die Anordnung als JSON speichern.
           </p>
+          <More>
+            <p>
+              Mit Rückgängig und Wiederholen. Der Sohlenumriss wird aus der Transparenz des Bildes gewonnen, sodass
+              jede Sohlenform geladen werden kann.
+            </p>
+          </More>
         </div>
         <Figure src="app-sensor-layout.jpg" alt="Editor für die Sensoranordnung in der App" caption="Editor für die Sensoranordnung" />
 
@@ -337,8 +344,7 @@ function App() {
             220 × 220-Raster zu einer glatten Druckkarte verteilt, zugeschnitten auf die Sohlenform.
           </p>
           <p style={{ ...text, marginBottom: 0 }}>
-            Die erste Version war zu langsam, um sich live anzufühlen. Die Mathematik als <Key>vektorisiertes NumPy</Key>{' '}
-            neu zu schreiben brachte sie von etwa 50 ms auf etwa 5 ms pro Bild.
+            Neu geschrieben als <Key>vektorisiertes NumPy</Key>: von etwa 50 ms auf etwa 5 ms pro Bild.
           </p>
         </div>
         <Figure src="app-heatmap.jpg" alt="2D-Druck-Heatmap der Sohle" caption="2D-Druck-Heatmap" />
@@ -346,10 +352,14 @@ function App() {
         <div className={styles.card}>
           <h3 style={h3}>3D-Ansicht</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Der Sohlenumriss wird in ein Dreiecksnetz umgewandelt (<Key>Delaunay-Triangulation</Key>, Dreiecke außerhalb
-            der Form werden herausgefiltert). Jeder Sensor drückt die Fläche dann mit einer Gaußform nach unten,
-            sodass man die Belastung des Fußes als 3D-Fläche sieht, die sich in Echtzeit bewegt.
+            Die Belastung des Fußes als 3D-Fläche, die sich in Echtzeit bewegt, auf Basis einer <Key>Delaunay-Triangulation</Key> der Sohle.
           </p>
+          <More>
+            <p>
+              Dreiecke außerhalb der Sohlenform werden herausgefiltert. Jeder Sensor drückt die Fläche dann mit
+              einer Gaußform nach unten.
+            </p>
+          </More>
         </div>
         <Figure src="app-3d-mesh.jpg" alt="3D-Verformungsansicht der Sohle" caption="3D-Verformungsansicht" />
       </div>
@@ -375,12 +385,16 @@ function Calibration() {
               Kurvenanpassung mit <Key>logistischem Modell mit fünf Parametern (5PL)</Key> in <Key>SciPy</Key>, ein Modell, das
               oft für Sensoren genutzt wird, deren Antwort bei hoher Last abflacht.
             </li>
-            <li>Ausreißer werden vorher mit der <Key>mittleren absoluten Abweichung vom Median (MAD)</Key> entfernt.</li>
-            <li>
-              Die Anpassung startet von mehreren Anfangsschätzungen mit begrenzten Parametern und weicht auf ein
-              Polynom aus, wenn die 5PL-Anpassung nicht konvergiert.
-            </li>
           </ul>
+          <More>
+            <ul style={{ paddingLeft: '20px' }}>
+              <li>Ausreißer werden vorher mit der <Key>mittleren absoluten Abweichung vom Median (MAD)</Key> entfernt.</li>
+              <li>
+                Die Anpassung startet von mehreren Anfangsschätzungen mit begrenzten Parametern und weicht auf ein
+                Polynom aus, wenn die 5PL-Anpassung nicht konvergiert.
+              </li>
+            </ul>
+          </More>
           <Tags items={['Kurvenanpassung', 'SciPy optimize', 'Robuste Statistik', 'Sensorkalibrierung']} />
         </div>
         <Figure src="app-calibration.jpg" alt="An Sensordaten angepasste Kalibrierkurve" caption="Kalibrierkurve" />
@@ -450,6 +464,19 @@ export default function NanoSen() {
       description="Praxissemester bei der NanoSen GmbH: handgebauter drahtloser Sohlen-Prototyp, ESP32-Firmware in C mit ESP-IDF und eine Python-App mit Live-2D-Heatmap und 3D-Ansicht."
     >
       <Hero />
+      <PageNav
+        label="Abschnitte dieser Seite"
+        items={[
+          { id: 'overview', text: 'Überblick' },
+          { id: 'hardware', text: 'Hardware' },
+          { id: 'firmware', text: 'Firmware' },
+          { id: 'architecture', text: 'Softwaredesign' },
+          { id: 'app', text: 'Die App' },
+          { id: 'calibration', text: 'Kalibrierung' },
+          { id: 'performance', text: 'Performance' },
+          { id: 'learned', text: 'Erkenntnisse' },
+        ]}
+      />
       <main>
         <Overview />
         <Hardware />

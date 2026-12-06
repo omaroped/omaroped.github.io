@@ -6,6 +6,9 @@ import HeroSlideshow from '@site/src/components/HeroSlideshow';
 import PipelineScrolly from '@site/src/components/PipelineScrolly';
 import Key from '@site/src/components/Key';
 import StackChart from '@site/src/components/StackChart';
+import More from '@site/src/components/More';
+import PageNav from '@site/src/components/PageNav';
+import FoldTable from '@site/src/components/FoldTable';
 import styles from '@site/src/pages/index.module.css';
 
 // German copy of src/pages/thesis.js. Every number is the same as on the English
@@ -118,10 +121,8 @@ function Hero() {
             <p className={styles.eyebrow}>B.Sc.-Arbeit · Hochschule Rhein-Waal, Kleve · Abschluss 2026</p>
             <h1 className={styles.heroTitle}>Ein mobiler Roboter, der selbstständig Würfel stapelt</h1>
             <p className={styles.heroSubtitle}>
-              Eine kleine Kettenbasis mit einem 280&nbsp;mm-Arm fährt zu einem Tisch, findet mit ihrer Tiefenkamera
-              einen Würfel, greift ihn, bringt ihn zu einem zweiten Tisch und stapelt ihn &mdash; dreimal, ohne
-              menschlichen Eingriff. Ich habe die ganze Pipeline in <Key>ROS&nbsp;2</Key> gebaut, in <Key>Gazebo</Key> ausgewertet, dann
-              auf den echten Roboter übertragen und gemessen, was die Simulation falsch hatte.
+              Eine Kettenbasis mit einem 280&nbsp;mm-Arm findet, greift, trägt und stapelt drei Würfel, ohne
+              menschlichen Eingriff. Gebaut in <Key>ROS&nbsp;2</Key>, getestet in <Key>Gazebo</Key>, dann am echten Roboter nachgemessen.
             </p>
             <div className={styles.heroActions}>
               <a className={styles.primaryBtn} href="#pipeline">
@@ -167,15 +168,16 @@ function Task() {
             einer bekannten Karte mit drei Würfeln auf einem Tisch und nichts auf dem anderen.
           </p>
           <p style={text}>
-            Eine Mission heißt: zum Aufnahmetisch fahren, einen Würfel finden, ihn greifen, zum Ablagetisch fahren,
-            den Würfel absetzen &mdash; dann noch zweimal, jedes Mal auf den letzten Würfel. Drei Würfel mit je
-            24,7&nbsp;mm, gestapelt auf einem 130&nbsp;mm hohen Tisch.
+            Eine Mission: einen Würfel greifen, zum anderen Tisch tragen, stapeln. Dreimal, jeder Würfel auf den letzten.
           </p>
-          <p style={{ ...text, marginBottom: '20px' }}>
-            Ziel der Arbeit war nicht der Stapel selbst. Es ging darum, die Pipeline aus getrennten, messbaren
-            Stufen zu bauen, herauszufinden, wie viel Fehler jede Stufe hinzufügt, und dann zu sehen, wie viel
-            davon den Wechsel von der Simulation zum echten Roboter übersteht.
-          </p>
+          <More>
+            <p>Die Würfel messen je 24,7&nbsp;mm und werden auf einem 130&nbsp;mm hohen Tisch gestapelt.</p>
+            <p>
+              Ziel der Arbeit war nicht der Stapel selbst. Es ging darum, die Pipeline aus getrennten, messbaren
+              Stufen zu bauen, herauszufinden, wie viel Fehler jede Stufe hinzufügt, und dann zu sehen, wie viel
+              davon den Wechsel von der Simulation zum echten Roboter übersteht.
+            </p>
+          </More>
           <Tags items={['ROS 2 Humble', 'Nav2', 'MoveIt 2', 'Gazebo Classic', 'OpenCV', 'AprilTag', 'TF2', 'URDF / SRDF', 'Python']} />
         </div>
         <Figure
@@ -235,18 +237,21 @@ function Constraint() {
             Bereiche überschneiden sich überhaupt nicht.
           </p>
           <p style={text}>
-            Der Roboter kann den Würfel also nie sehen, während er ihn greift. Visual Servoing bis in den Griff, die
-            naheliegende Lösung, ist auf dieser Maschine physikalisch unmöglich. Die Pipeline muss:
+            Der Roboter kann den Würfel also nie sehen, während er ihn greift. Die Pipeline muss:
           </p>
           <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
             <li>den Würfel aus der Ferne sehen und seine Position <strong>festhalten</strong>,</li>
             <li>die letzte Strecke <strong>blind</strong> fahren, nur mit Rad-Odometrie,</li>
             <li>und mit dem <strong>Laserscanner</strong> prüfen, wo sie tatsächlich angehalten hat.</li>
           </ul>
-          <p style={{ ...muted, margin: 0 }}>
-            Weil die Reichweite des Arms die Grenze setzt, erlaubt nur ein etwa 60&nbsp;mm breites Fenster an
-            Haltepositionen überhaupt einen Griff &mdash; und dieses Fenster wird schmaler, je höher der Stapel wird.
-          </p>
+          <More>
+            <p>
+              Visual Servoing bis in den Griff, die naheliegende Lösung, ist auf dieser Maschine physikalisch
+              unmöglich. Weil die Reichweite des Arms die Grenze setzt, erlaubt nur ein etwa 60&nbsp;mm breites
+              Fenster an Haltepositionen überhaupt einen Griff &mdash; und dieses Fenster wird schmaler, je höher der
+              Stapel wird.
+            </p>
+          </More>
         </div>
         <Figure
           src="dock-gap.jpg"
@@ -365,35 +370,17 @@ function Calibration() {
       title="Was die Simulation falsch hatte"
       desc="Jeder dieser Punkte wurde gefunden, indem ich den echten Roboter mit Maßband und Messschieber vermessen habe, nicht durch Lesen von Code."
     >
-      <div className={styles.card} style={{ padding: '8px', overflowX: 'auto', marginBottom: '24px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>Was</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Die Abweichung</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Wie sie gefunden und behoben wurde</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CALIBRATIONS.map(([what, gap, fix]) => (
-              <tr key={what} style={{ borderTop: '1px solid var(--line)' }}>
-                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                  {what}
-                </td>
-                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{gap}</td>
-                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{fix}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <FoldTable
+        head={['Was', 'Die Abweichung', 'Wie sie gefunden und behoben wurde']}
+        rows={CALIBRATIONS}
+        show="Zeigen, wie jede behoben wurde"
+        hide="Behebungen ausblenden"
+      />
       <div className={styles.card}>
         <h3 style={h3}>Eine Abweichung ging in die andere Richtung</h3>
         <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-          In Gazebo riss die Greif-Bedingung immer wieder, während die Basis fuhr, und Würfel fielen beim Transport.
-          Am echten Roboter passierte das nie: die Rückmeldung blieb während der ganzen Fahrt bei 37. Der schlimmste
-          Fehlerfall in der Simulation war also ein Artefakt des Simulators, kein Problem des Roboters &mdash;
-          genau die Art von Erkenntnis, die man nur gewinnt, wenn man beides baut.
+          In Gazebo fielen Würfel beim Transport, am echten Roboter nie. Der schlimmste Fehlerfall in der
+          Simulation war ein Artefakt des Simulators, kein Problem des Roboters.
         </p>
       </div>
     </Block>
@@ -415,28 +402,12 @@ function Results() {
       title="Was tatsächlich erreicht wurde"
       desc="Eine volle Mission zählt nur, wenn alle drei Würfel in einem einzigen Start ohne Hilfe gestapelt sind."
     >
-      <div className={styles.card} style={{ padding: '8px', overflowX: 'auto', marginBottom: '24px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Aufbau</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>Volle Stapel</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Anmerkungen</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESULTS.map(([setup, score, note]) => (
-              <tr key={setup} style={{ borderTop: '1px solid var(--line)' }}>
-                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{setup}</td>
-                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                  {score}
-                </td>
-                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <FoldTable
+        head={['Aufbau', 'Volle Stapel', 'Anmerkungen']}
+        rows={RESULTS}
+        show="Anmerkungen und Konfidenzintervalle zeigen"
+        hide="Anmerkungen ausblenden"
+      />
 
       <StackChart />
 
@@ -444,9 +415,8 @@ function Results() {
         <div className={styles.card}>
           <h3 style={h3}>Jeder versuchte Griff hielt</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            60 von 60 in der Simulation und 50 von 50 am echten Roboter. Die Simulationszahl beweist weniger, als
-            es aussieht, weil dort ein festes Gelenk den Würfel hält und er nicht in den Fingern rutschen kann
-            &mdash; die 50 echten Griffe sind also die Zahl, die zählt.
+            60 von 60 in der Simulation und 50 von 50 am echten Roboter. Die echte Zahl ist die, die zählt: in
+            der Simulation hält ein festes Gelenk den Würfel, er kann nicht rutschen.
           </p>
         </div>
         <Figure
@@ -485,34 +455,53 @@ function Failures() {
         <div className={styles.card}>
           <h3 style={h3}>Die Reichweite geht aus, wenn der Stapel wächst</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Weiter oben reicht der Arm nur etwa 0,22&nbsp;m. In zwei Missionen war ein unterer Würfel etwas zu weit
-            hinten auf dem Tisch abgesetzt worden, wodurch die Stapelspitze außerhalb dieser Reichweite lag und die
-            Mission endete. In vier anderen fuhr der Roboter einfach näher heran und setzte den Würfel ab.
+            Weiter oben reicht der Arm nur etwa 0,22&nbsp;m, und zwei Missionen endeten dort.
           </p>
+          <More>
+            <p>
+              In diesen zwei Missionen war ein unterer Würfel etwas zu weit hinten auf dem Tisch abgesetzt worden,
+              wodurch die Stapelspitze außerhalb dieser Reichweite lag. In vier anderen fuhr der Roboter einfach
+              näher heran und setzte den Würfel ab.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>Tageslicht brachte den Farbfilter durcheinander</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Bei schwachem Licht bestand auch der dunkle Boden den HSV-Test, und der Detektor lieferte 33 Blobs,
-            sodass der Roboter ständig das Ziel wechselte. Mit Licht an und einem strengeren Filter war die Erkennung
-            sauber. Eine in der Simulation eingestellte Farbschwelle lässt sich nicht auf einen Raum mit Fenstern übertragen.
+            Eine in der Simulation eingestellte Farbschwelle lässt sich nicht auf einen Raum mit Fenstern übertragen.
           </p>
+          <More>
+            <p>
+              Bei schwachem Licht bestand auch der dunkle Boden den HSV-Test, und der Detektor lieferte 33 Blobs,
+              sodass der Roboter ständig das Ziel wechselte. Mit Licht an und einem strengeren Filter war die
+              Erkennung sauber.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>Griffe, die zu weit zielten</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Anfangs wurden einige Würfel nahe ihrer hinteren Kante gegriffen, und zwei davon fielen nach dem Ablegen.
-            Die Schwebeprüfung zeigte auf die Kamera; nachdem das Greifziel zum Roboter hin verschoben wurde, saßen
-            die Finger bei jeder folgenden Prüfung innerhalb von 4&nbsp;mm um die Würfelmitte.
+            Zwei nahe der hinteren Kante gegriffene Würfel fielen nach dem Ablegen. Behoben: die Finger sitzen
+            jetzt innerhalb von 4&nbsp;mm um die Würfelmitte.
           </p>
+          <More>
+            <p>
+              Die Schwebeprüfung zeigte auf die Kamera; nachdem das Greifziel zum Roboter hin verschoben wurde,
+              saßen die Finger bei jeder folgenden Prüfung innerhalb von 4&nbsp;mm um die Würfelmitte.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>Die Basis konnte sich nicht immer zentrieren</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Zweimal gab der Roboter vor dem Griff auf, weil ihm beim Zentrieren auf den Würfel die erlaubten
-            Korrekturverschiebungen ausgingen. Das Anheben dieser Grenze behob es &mdash; eine Navigationseinstellung,
-            die sich nur als Manipulationsfehler zeigte.
+            Eine Navigationseinstellung, die sich nur als Greiffehler zeigte.
           </p>
+          <More>
+            <p>
+              Zweimal gab der Roboter vor dem Griff auf, weil ihm beim Zentrieren auf den Würfel die erlaubten
+              Korrekturverschiebungen ausgingen. Das Anheben dieser Grenze behob es.
+            </p>
+          </More>
         </div>
       </div>
     </Block>
@@ -525,17 +514,22 @@ function Method() {
       <div style={grid2}>
         <div className={styles.card}>
           <p style={{ ...text, marginTop: 0 }}>
-            Früh im Projekt stieß ich immer wieder auf Konstanten, die niemand, auch ich nicht, begründen konnte
-            &mdash; eine von Hand eingestellte Schwelle, eine Reichweite aus einem Datenblatt, ein Kamera-Offset aus
-            einer Herstellerdatei. Also begann ich ein Register: jeder Wert, von dem die Pipeline abhängt, woher er
-            kommt, ob er gemessen oder angenommen ist, und der genaue Test, der ihn klären würde.
+            Ich führte ein Register über jeden Wert, von dem die Pipeline abhängt: woher er kommt, ob er gemessen
+            oder angenommen ist, und der Test, der ihn klären würde.
           </p>
-          <p style={{ ...text, marginBottom: '20px' }}>
-            Es hat echte Fehler gefunden. Eine Frame-Höhe war aus einer Kameramessung zurückgerechnet worden, die
-            selbst verzerrt war, und lag 4&nbsp;mm daneben, bis sie direkt gemessen wurde. Zwei meiner eigenen
-            Dokumente widersprachen sich, welcher Laserscanner auf dem Roboter war. Das Register ist der Grund, warum
-            das Fehlermodell der Arbeit auf Messungen zurückgeht statt auf Vermutungen.
-          </p>
+          <More>
+            <p>
+              Früh im Projekt stieß ich immer wieder auf Konstanten, die niemand, auch ich nicht, begründen konnte
+              &mdash; eine von Hand eingestellte Schwelle, eine Reichweite aus einem Datenblatt, ein Kamera-Offset aus
+              einer Herstellerdatei.
+            </p>
+            <p>
+              Das Register hat echte Fehler gefunden. Eine Frame-Höhe war aus einer Kameramessung zurückgerechnet
+              worden, die selbst verzerrt war, und lag 4&nbsp;mm daneben, bis sie direkt gemessen wurde. Zwei meiner
+              eigenen Dokumente widersprachen sich, welcher Laserscanner auf dem Roboter war. Es ist der Grund, warum
+              das Fehlermodell der Arbeit auf Messungen zurückgeht statt auf Vermutungen.
+            </p>
+          </More>
           <Tags items={['Erst messen', 'Vergleich mit Ground Truth', 'Wilson-Konfidenzintervalle', 'Fehlerbudget', 'Ehrliche Berichte']} />
         </div>
         <Figure
@@ -555,10 +549,8 @@ function Takeaways() {
         <div className={styles.card}>
           <h3 style={h3}>Die wichtigste Lektion</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Eine Pipeline, die in der Simulation funktioniert, beweist nicht, dass sie am Roboter funktioniert.
-            Mehrere Werte in meinem Simulationsmodell waren schlicht falsch, und die echten Sensoren hatten Fehler,
-            die die Simulation gar nicht enthält. Die Simulation hätte mir diese nie zeigen können &mdash; ich habe
-            sie nur gefunden, indem ich den echten Roboter Stufe für Stufe vermessen habe.
+            Eine Pipeline, die in der Simulation funktioniert, beweist nicht, dass sie am Roboter funktioniert. Die
+            falschen Werte und die echten Sensorfehler fand ich nur, indem ich den echten Roboter Stufe für Stufe vermessen habe.
           </p>
         </div>
         <div className={styles.card}>
@@ -591,6 +583,19 @@ export default function Thesis() {
       description="Bachelorarbeit: eine autonome Pick-and-Place- und Stapel-Pipeline auf einer AgileX-LIMO-PRO-Basis mit myCobot-280-Arm, gebaut in ROS 2, in Gazebo ausgewertet und auf den echten Roboter übertragen."
     >
       <Hero />
+      <PageNav
+        label="Abschnitte dieser Seite"
+        items={[
+          { id: 'task', text: 'Aufgabe' },
+          { id: 'constraint', text: 'Einschränkung' },
+          { id: 'pipeline', text: 'Pipeline' },
+          { id: 'calibration', text: 'Sim zu Real' },
+          { id: 'results', text: 'Ergebnisse' },
+          { id: 'failures', text: 'Fehler' },
+          { id: 'method', text: 'Arbeitsweise' },
+          { id: 'takeaways', text: 'Erkenntnisse' },
+        ]}
+      />
       <main>
         <Task />
         <Constraint />

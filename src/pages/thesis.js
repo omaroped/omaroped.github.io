@@ -6,6 +6,9 @@ import HeroSlideshow from '../components/HeroSlideshow';
 import PipelineScrolly from '../components/PipelineScrolly';
 import Key from '../components/Key';
 import StackChart from '../components/StackChart';
+import More from '../components/More';
+import PageNav from '../components/PageNav';
+import FoldTable from '../components/FoldTable';
 import styles from './index.module.css';
 
 // Project showcase for the bachelor thesis. Every number here is taken from the
@@ -118,10 +121,8 @@ function Hero() {
             <p className={styles.eyebrow}>B.Sc. thesis · Hochschule Rhein-Waal, Kleve · graduated 2026</p>
             <h1 className={styles.heroTitle}>A mobile robot that stacks cubes on its own</h1>
             <p className={styles.heroSubtitle}>
-              A small tracked base with a 280&nbsp;mm arm drives to a table, finds a cube with its depth camera,
-              picks it up, carries it to a second table and stacks it &mdash; three times, without a person in
-              the loop. I built the whole pipeline in <Key>ROS&nbsp;2</Key>, evaluated it in <Key>Gazebo</Key>, and then moved it onto
-              the real robot and measured what the simulation had got wrong.
+              A tracked base with a 280&nbsp;mm arm finds, picks, carries and stacks three cubes, with nobody in
+              the loop. I built it in <Key>ROS&nbsp;2</Key>, tested it in <Key>Gazebo</Key>, then measured what changed on the real robot.
             </p>
             <div className={styles.heroActions}>
               <a className={styles.primaryBtn} href="#pipeline">
@@ -167,15 +168,16 @@ function Task() {
             three cubes on one table and nothing on the other.
           </p>
           <p style={text}>
-            One mission is: drive to the pick table, find a cube, pick it up, drive to the place table, put the
-            cube down &mdash; then do it twice more, each time on top of the last cube. Three cubes, 24.7&nbsp;mm
-            each, stacked on a table 130&nbsp;mm high.
+            One mission: pick a cube, carry it to the other table, stack it. Three times, each cube on the last.
           </p>
-          <p style={{ ...text, marginBottom: '20px' }}>
-            The point of the work was not the stack itself. It was to build the pipeline as separate, measurable
-            stages, find out how much error each stage adds, and then see how much of that survives the move
-            from simulation to the real robot.
-          </p>
+          <More>
+            <p>Cubes are 24.7&nbsp;mm each, stacked on a table 130&nbsp;mm high.</p>
+            <p>
+              The point of the work was not the stack itself. It was to build the pipeline as separate, measurable
+              stages, find out how much error each stage adds, and then see how much of that survives the move
+              from simulation to the real robot.
+            </p>
+          </More>
           <Tags items={['ROS 2 Humble', 'Nav2', 'MoveIt 2', 'Gazebo Classic', 'OpenCV', 'AprilTag', 'TF2', 'URDF / SRDF', 'Python']} />
         </div>
         <Figure
@@ -235,18 +237,20 @@ function Constraint() {
             ranges do not overlap at all.
           </p>
           <p style={text}>
-            So the robot can never watch the cube while it grasps it. Visual servoing into the grasp, the obvious
-            solution, is physically impossible on this machine. The pipeline has to:
+            So the robot can never watch the cube while it grasps it. The pipeline has to:
           </p>
           <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
             <li>see the cube from far away and <strong>latch</strong> its position,</li>
             <li>drive the last stretch <strong>blind</strong>, on wheel odometry alone,</li>
             <li>and use the <strong>laser scanner</strong> to check where it actually stopped.</li>
           </ul>
-          <p style={{ ...muted, margin: 0 }}>
-            Because the arm&apos;s reach sets the limit, only a window of stop distances about 60&nbsp;mm wide
-            allows a grasp at all &mdash; and that window gets narrower as the stack gets taller.
-          </p>
+          <More>
+            <p>
+              Visual servoing into the grasp, the obvious solution, is physically impossible on this machine.
+              Because the arm&apos;s reach sets the limit, only a window of stop distances about 60&nbsp;mm wide
+              allows a grasp at all &mdash; and that window gets narrower as the stack gets taller.
+            </p>
+          </More>
         </div>
         <Figure
           src="dock-gap.jpg"
@@ -365,35 +369,17 @@ function Calibration() {
       title="What the simulation got wrong"
       desc="Every one of these was found by measuring the real robot with a tape measure and a caliper, not by reading code."
     >
-      <div className={styles.card} style={{ padding: '8px', overflowX: 'auto', marginBottom: '24px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>What</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>The gap</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>What it took to find and fix</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CALIBRATIONS.map(([what, gap, fix]) => (
-              <tr key={what} style={{ borderTop: '1px solid var(--line)' }}>
-                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                  {what}
-                </td>
-                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{gap}</td>
-                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{fix}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <FoldTable
+        head={['What', 'The gap', 'What it took to find and fix']}
+        rows={CALIBRATIONS}
+        show="Show how each was fixed"
+        hide="Hide the fixes"
+      />
       <div className={styles.card}>
         <h3 style={h3}>One gap went the other way</h3>
         <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-          In Gazebo the grasp constraint kept breaking while the base moved, and cubes were dropped in transport.
-          On the real robot that never happened: the readback held at 37 through the whole carry. The worst failure
-          mode in simulation turned out to be an artefact of the simulator, not a problem with the robot &mdash;
-          which is exactly the kind of thing you only learn by building both.
+          Cubes dropped during transport in Gazebo, but never on the real robot. The worst failure in
+          simulation was an artefact of the simulator, not a problem with the robot.
         </p>
       </div>
     </Block>
@@ -415,28 +401,12 @@ function Results() {
       title="What it actually achieved"
       desc="A full mission counts only when all three cubes end up stacked in a single start, with no help."
     >
-      <div className={styles.card} style={{ padding: '8px', overflowX: 'auto', marginBottom: '24px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem', margin: 0 }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Setup</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px', whiteSpace: 'nowrap' }}>Full stacks</th>
-              <th style={{ textAlign: 'left', color: 'var(--ink-1)', padding: '12px' }}>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESULTS.map(([setup, score, note]) => (
-              <tr key={setup} style={{ borderTop: '1px solid var(--line)' }}>
-                <td style={{ padding: '12px', color: 'var(--ink-2)', verticalAlign: 'top' }}>{setup}</td>
-                <td style={{ padding: '12px', color: 'var(--clay)', fontWeight: 500, verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                  {score}
-                </td>
-                <td style={{ padding: '12px', color: 'var(--ink-3)', verticalAlign: 'top', lineHeight: '1.6' }}>{note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <FoldTable
+        head={['Setup', 'Full stacks', 'Notes']}
+        rows={RESULTS}
+        show="Show notes and confidence intervals"
+        hide="Hide the notes"
+      />
 
       <StackChart />
 
@@ -444,9 +414,8 @@ function Results() {
         <div className={styles.card}>
           <h3 style={h3}>Every grasp that was attempted held</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            60 of 60 in simulation and 50 of 50 on the real robot. The simulation figure proves less than it looks,
-            because a fixed joint holds the cube there and it cannot slip in the fingers &mdash; so the 50 real
-            grasps are the number that counts.
+            60 of 60 in simulation and 50 of 50 on the real robot. The real number is the one that counts: in
+            simulation a fixed joint holds the cube, so it cannot slip.
           </p>
         </div>
         <Figure
@@ -485,34 +454,51 @@ function Failures() {
         <div className={styles.card}>
           <h3 style={h3}>Reach runs out as the stack grows</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Higher up, the arm only reaches about 0.22&nbsp;m. In two missions a lower cube had been placed
-            slightly too far back on the table, which put the top of the stack outside that reach and ended the
-            mission. In four others the robot simply drove closer and finished the place.
+            Higher up, the arm only reaches about 0.22&nbsp;m, and two missions ended there.
           </p>
+          <More>
+            <p>
+              In those two missions a lower cube had been placed slightly too far back on the table, which put the
+              top of the stack outside that reach. In four others the robot simply drove closer and finished the place.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>Daylight broke the colour filter</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            In dim light the dark floor passed the HSV test as well and the detector produced 33 blobs, so the
-            robot kept switching targets. With the lights on and a stricter filter, the detection was clean. A
-            colour threshold tuned in simulation does not transfer to a room with windows.
+            A colour threshold tuned in simulation does not transfer to a room with windows.
           </p>
+          <More>
+            <p>
+              In dim light the dark floor passed the HSV test as well and the detector produced 33 blobs, so the
+              robot kept switching targets. With the lights on and a stricter filter, the detection was clean.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>Picks that aimed too far</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Early on, some cubes were gripped near their far edge and two of them fell after being placed. The
-            hover check pointed at the camera; after the pick aim was moved toward the robot, the fingers sat
-            within 4&nbsp;mm of the cube centre in every check that followed.
+            Two cubes gripped near their far edge fell after being placed. Fixed: the fingers now sit within
+            4&nbsp;mm of the cube centre.
           </p>
+          <More>
+            <p>
+              The hover check pointed at the camera; after the pick aim was moved toward the robot, the fingers sat
+              within 4&nbsp;mm of the cube centre in every check that followed.
+            </p>
+          </More>
         </div>
         <div className={styles.card}>
           <h3 style={h3}>The base could not always centre</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            Twice the robot gave up before the grasp because it ran out of allowed correction shifts while
-            centring on the cube. Raising that limit fixed it &mdash; a navigation setting that only showed up
-            as a manipulation failure.
+            A navigation setting that only showed up as a grasp failure.
           </p>
+          <More>
+            <p>
+              Twice the robot gave up before the grasp because it ran out of allowed correction shifts while
+              centring on the cube. Raising that limit fixed it.
+            </p>
+          </More>
         </div>
       </div>
     </Block>
@@ -525,17 +511,22 @@ function Method() {
       <div style={grid2}>
         <div className={styles.card}>
           <p style={{ ...text, marginTop: 0 }}>
-            Early in the project I kept hitting constants that nobody, including me, could justify &mdash; a
-            threshold someone had tuned by hand, a reach figure copied from a spec sheet, a camera offset from a
-            vendor file. So I started a register: every value the pipeline depends on, where it comes from,
-            whether it is measured or assumed, and the exact test that would settle it.
+            I kept a register of every value the pipeline depends on: where it comes from, whether it is
+            measured or assumed, and the test that would settle it.
           </p>
-          <p style={{ ...text, marginBottom: '20px' }}>
-            It found real errors. One frame height had been back-derived from a camera reading that was itself
-            biased, and was 4&nbsp;mm wrong until it was measured directly. Two of my own documents disagreed
-            about which laser scanner was on the robot. The register is the reason the error model in the thesis
-            traces to measurements instead of to guesses.
-          </p>
+          <More>
+            <p>
+              Early in the project I kept hitting constants that nobody, including me, could justify &mdash; a
+              threshold someone had tuned by hand, a reach figure copied from a spec sheet, a camera offset from a
+              vendor file.
+            </p>
+            <p>
+              The register found real errors. One frame height had been back-derived from a camera reading that was
+              itself biased, and was 4&nbsp;mm wrong until it was measured directly. Two of my own documents
+              disagreed about which laser scanner was on the robot. It is the reason the error model in the thesis
+              traces to measurements instead of to guesses.
+            </p>
+          </More>
           <Tags items={['Measurement first', 'Ground-truth comparison', 'Wilson confidence intervals', 'Error budgeting', 'Honest reporting']} />
         </div>
         <Figure
@@ -555,10 +546,8 @@ function Takeaways() {
         <div className={styles.card}>
           <h3 style={h3}>The main lesson</h3>
           <p style={{ ...text, marginTop: 0, marginBottom: 0 }}>
-            A pipeline that works in simulation is no proof that it works on the robot. Several values in my
-            simulation model were simply wrong, and the real sensors had errors the simulation does not contain
-            at all. The simulation could never have shown me those &mdash; I only found them by measuring the
-            real robot, stage by stage.
+            A pipeline that works in simulation is no proof that it works on the robot. I only found the wrong
+            values and the real sensor errors by measuring the real robot, stage by stage.
           </p>
         </div>
         <div className={styles.card}>
@@ -591,6 +580,19 @@ export default function Thesis() {
       description="Bachelor thesis: an autonomous pick-and-place and stacking pipeline on an AgileX LIMO PRO base with a myCobot 280 arm, built in ROS 2, evaluated in Gazebo and transferred to the real robot."
     >
       <Hero />
+      <PageNav
+        label="Sections of this page"
+        items={[
+          { id: 'task', text: 'Task' },
+          { id: 'constraint', text: 'Constraint' },
+          { id: 'pipeline', text: 'Pipeline' },
+          { id: 'calibration', text: 'Sim to real' },
+          { id: 'results', text: 'Results' },
+          { id: 'failures', text: 'Failures' },
+          { id: 'method', text: 'Method' },
+          { id: 'takeaways', text: 'Takeaways' },
+        ]}
+      />
       <main>
         <Task />
         <Constraint />
