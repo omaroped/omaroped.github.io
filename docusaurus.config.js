@@ -36,6 +36,7 @@ const config = {
     './src/clientModules/language.js',
     './src/clientModules/fonts.js',
     './src/clientModules/reveal.js',
+    './src/clientModules/scrollspy.js',
   ],
 
   presets: [
@@ -65,10 +66,10 @@ const config = {
         items: [
           {to: '/thesis', label: 'Thesis', position: 'left'},
           {to: '/nanosen', label: 'NanoSen', position: 'left'},
-          {to: '/#experience', label: 'Experience', position: 'left'},
-          {to: '/#ai-engineering', label: 'AI engineering', position: 'left'},
-          {to: '/#skills', label: 'Skills', position: 'left'},
-          {to: '/#contact', label: 'Contact', position: 'left'},
+          {to: '/#experience', activeBaseRegex: '^/#$', label: 'Experience', position: 'left'},
+          {to: '/#ai-engineering', activeBaseRegex: '^/#$', label: 'AI engineering', position: 'left'},
+          {to: '/#skills', activeBaseRegex: '^/#$', label: 'Skills', position: 'left'},
+          {to: '/#contact', activeBaseRegex: '^/#$', label: 'Contact', position: 'left'},
           {type: 'localeDropdown', position: 'right'},
           {
             href: 'https://github.com/omaroped',

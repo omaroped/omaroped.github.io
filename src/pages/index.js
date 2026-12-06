@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import StackingRobot from '../components/StackingRobot';
 import Key from '../components/Key';
+import More from '../components/More';
 import { AtAGlance, AiEngineering, SkillsWithProof } from '../components/Recruiter';
 import styles from './index.module.css';
 
@@ -103,20 +104,23 @@ function ThesisSection() {
         >
           <div className={styles.card}>
             <p style={{ ...text, marginTop: 0 }}>
-              An AgileX LIMO PRO base with a myCobot 280 arm drives to a table, finds a cube with its depth
-              camera, picks it up, carries it to a second table and stacks it &mdash; three times, with nobody
-              in the loop. I built the pipeline in <Key>ROS 2</Key> with <Key>Nav2</Key> and <Key>MoveIt 2</Key>, evaluated it in <Key>Gazebo</Key>, then
-              moved it onto the real robot.
+              A robot that finds, picks, carries and stacks three cubes with nobody in the loop. Built
+              in <Key>ROS 2</Key> with <Key>Nav2</Key> and <Key>MoveIt 2</Key>, tested in <Key>Gazebo</Key>, then run on the real robot.
             </p>
-            <p style={{ ...text, marginBottom: '16px' }}>
-              The camera sees nothing closer than 0.30 m and the arm reaches only 0.24 m, so the robot can never
-              watch the cube while it grasps it. That one measurement shaped the whole design.
-            </p>
-            <ul style={{ ...muted, paddingLeft: '20px', marginBottom: '20px', lineHeight: '1.8' }}>
+            <ul style={{ ...text, paddingLeft: '20px', marginBottom: '16px', lineHeight: '1.8' }}>
               <li>20 of 20 simulation runs stacked all three cubes, none more than 8.5 mm off.</li>
               <li>7 of the last 10 real missions built a full stack in one start.</li>
               <li>Every grasp attempted held: 50 of 50 on the real robot.</li>
             </ul>
+            <More>
+              <p>
+                Hardware: an AgileX LIMO PRO base with a myCobot 280 arm and a depth camera.
+              </p>
+              <p>
+                The camera sees nothing closer than 0.30 m and the arm reaches only 0.24 m, so the robot can never
+                watch the cube while it grasps it. That one measurement shaped the whole design.
+              </p>
+            </More>
             <Tags items={['ROS 2 Humble', 'Nav2', 'MoveIt 2', 'Gazebo', 'OpenCV', 'AprilTag', 'Python']} />
             <div style={{ marginTop: '20px' }}>
               <Link className={styles.primaryBtn} to="/thesis">
@@ -172,23 +176,23 @@ function ExperienceSection() {
           </div>
 
           <p style={{ ...text, marginBottom: '12px' }}>
-            NanoSen develops force-sensing insoles for medical use. I turned the team's experimental
-            Python scripts into a modular desktop application (version 1.6) for viewing the sensor data
-            live.
+            Turned the team's experimental Python scripts into a desktop app (v1.6) that shows force-sensing
+            insole data live.
           </p>
-          <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
-            <li>GUI in Tkinter with embedded Matplotlib plots.</li>
-            <li>
-              Live 2D pressure heatmap (Gaussian RBF interpolation with SciPy) and a 3D mesh view
-              (Delaunay triangulation).
-            </li>
-            <li>
-              Data from ESP32-S3 boards (Seeed XIAO) over serial/UART or Wi-Fi, with I2C between
-              the boards; sampling at 30 Hz, screen updates at 10 Hz.
-            </li>
-            <li>Sensor calibration with a five-parameter logistic (5PL) curve fit.</li>
-            <li>Built an insole prototype by hand, including sensor placement and soldering.</li>
+          <ul style={{ ...text, paddingLeft: '20px', marginBottom: '16px' }}>
+            <li>Live pressure heatmap and 3D view (Tkinter, Matplotlib, SciPy).</li>
+            <li>Sensor data from ESP32-S3 boards over UART, Wi-Fi and I2C.</li>
+            <li>Sensor calibration and a hand-built insole prototype.</li>
           </ul>
+          <More>
+            <p>NanoSen develops force-sensing insoles for medical use.</p>
+            <ul style={{ paddingLeft: '20px' }}>
+              <li>Heatmap by Gaussian RBF interpolation (SciPy); 3D mesh by Delaunay triangulation.</li>
+              <li>Seeed XIAO ESP32-S3 boards; sampling at 30 Hz, screen updates at 10 Hz.</li>
+              <li>Calibration with a five-parameter logistic (5PL) curve fit.</li>
+              <li>Sensor placement and soldering on the prototype done by hand.</li>
+            </ul>
+          </More>
           <p style={{ ...muted, marginBottom: '16px' }}>
             Internship certificate: tasks completed &quot;mit gutem Erfolg&quot;, work done independently and on time.
           </p>

@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import StackingRobot from '@site/src/components/StackingRobot';
 import Key from '@site/src/components/Key';
+import More from '@site/src/components/More';
 import { AtAGlance, AiEngineering, SkillsWithProof } from '@site/src/components/Recruiter';
 import styles from '@site/src/pages/index.module.css';
 
@@ -103,20 +104,23 @@ function ThesisSection() {
         >
           <div className={styles.card}>
             <p style={{ ...text, marginTop: 0 }}>
-              Eine AgileX-LIMO-PRO-Basis mit einem myCobot-280-Arm fährt zu einem Tisch, findet mit ihrer
-              Tiefenkamera einen Würfel, greift ihn, bringt ihn zu einem zweiten Tisch und stapelt ihn &mdash;
-              dreimal, ohne menschlichen Eingriff. Ich habe die Pipeline in <Key>ROS 2</Key> mit <Key>Nav2</Key> und <Key>MoveIt 2</Key> gebaut,
-              in <Key>Gazebo</Key> ausgewertet und dann auf den echten Roboter übertragen.
+              Ein Roboter, der drei Würfel findet, greift, trägt und stapelt, ohne menschlichen Eingriff. Gebaut
+              in <Key>ROS 2</Key> mit <Key>Nav2</Key> und <Key>MoveIt 2</Key>, getestet in <Key>Gazebo</Key>, dann auf dem echten Roboter.
             </p>
-            <p style={{ ...text, marginBottom: '16px' }}>
-              Die Kamera sieht nichts, was näher als 0,30 m ist, und der Arm reicht nur 0,24 m weit. Der Roboter
-              kann den Würfel also nie sehen, während er ihn greift. Diese eine Messung hat das ganze Design geprägt.
-            </p>
-            <ul style={{ ...muted, paddingLeft: '20px', marginBottom: '20px', lineHeight: '1.8' }}>
+            <ul style={{ ...text, paddingLeft: '20px', marginBottom: '16px', lineHeight: '1.8' }}>
               <li>20 von 20 Simulationsläufen stapelten alle drei Würfel, keiner mehr als 8,5 mm versetzt.</li>
               <li>7 der letzten 10 echten Missionen bauten einen vollen Stapel in einem Start.</li>
               <li>Jeder versuchte Griff hielt: 50 von 50 am echten Roboter.</li>
             </ul>
+            <More>
+              <p>
+                Hardware: eine AgileX-LIMO-PRO-Basis mit einem myCobot-280-Arm und einer Tiefenkamera.
+              </p>
+              <p>
+                Die Kamera sieht nichts, was näher als 0,30 m ist, und der Arm reicht nur 0,24 m weit. Der Roboter
+                kann den Würfel also nie sehen, während er ihn greift. Diese eine Messung hat das ganze Design geprägt.
+              </p>
+            </More>
             <Tags items={['ROS 2 Humble', 'Nav2', 'MoveIt 2', 'Gazebo', 'OpenCV', 'AprilTag', 'Python']} />
             <div style={{ marginTop: '20px' }}>
               <Link className={styles.primaryBtn} to="/thesis">
@@ -172,23 +176,23 @@ function ExperienceSection() {
           </div>
 
           <p style={{ ...text, marginBottom: '12px' }}>
-            NanoSen entwickelt kraftmessende Einlegesohlen für den medizinischen Einsatz. Ich habe die
-            experimentellen Python-Skripte des Teams zu einer modularen Desktop-Anwendung (Version 1.6)
-            ausgebaut, die die Sensordaten live anzeigt.
+            Die experimentellen Python-Skripte des Teams zu einer Desktop-Anwendung (v1.6) ausgebaut, die
+            Daten kraftmessender Einlegesohlen live anzeigt.
           </p>
-          <ul style={{ ...text, paddingLeft: '20px', marginBottom: '20px' }}>
-            <li>GUI in Tkinter mit eingebetteten Matplotlib-Plots.</li>
-            <li>
-              Live-2D-Druck-Heatmap (Gaußsche RBF-Interpolation mit SciPy) und eine 3D-Mesh-Ansicht
-              (Delaunay-Triangulation).
-            </li>
-            <li>
-              Daten von ESP32-S3-Boards (Seeed XIAO) über Seriell/UART oder WLAN, mit I2C zwischen
-              den Boards; Abtastung mit 30 Hz, Bildschirmaktualisierung mit 10 Hz.
-            </li>
-            <li>Sensorkalibrierung mit einer logistischen Kurvenanpassung mit fünf Parametern (5PL).</li>
-            <li>Einen Sohlen-Prototyp von Hand gebaut, einschließlich Sensorplatzierung und Löten.</li>
+          <ul style={{ ...text, paddingLeft: '20px', marginBottom: '16px' }}>
+            <li>Live-Druck-Heatmap und 3D-Ansicht (Tkinter, Matplotlib, SciPy).</li>
+            <li>Sensordaten von ESP32-S3-Boards über UART, WLAN und I2C.</li>
+            <li>Sensorkalibrierung und ein von Hand gebauter Sohlen-Prototyp.</li>
           </ul>
+          <More>
+            <p>NanoSen entwickelt kraftmessende Einlegesohlen für den medizinischen Einsatz.</p>
+            <ul style={{ paddingLeft: '20px' }}>
+              <li>Heatmap per Gaußscher RBF-Interpolation (SciPy); 3D-Mesh per Delaunay-Triangulation.</li>
+              <li>Seeed-XIAO-ESP32-S3-Boards; Abtastung mit 30 Hz, Bildschirmaktualisierung mit 10 Hz.</li>
+              <li>Kalibrierung mit einer logistischen Kurvenanpassung mit fünf Parametern (5PL).</li>
+              <li>Sensorplatzierung und Löten am Prototyp von Hand.</li>
+            </ul>
+          </More>
           <p style={{ ...muted, marginBottom: '16px' }}>
             Praktikumszeugnis: Aufgaben &quot;mit gutem Erfolg&quot; erledigt, selbstständig und termingerecht gearbeitet.
           </p>
