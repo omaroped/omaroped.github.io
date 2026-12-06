@@ -49,7 +49,7 @@ export function AtAGlance() {
 }
 
 const DEEPWIRE_STATS = [
-  ['45', 'concepts, each an animation you step through plus a quiz', 'Konzepte, jedes eine schrittweise Animation mit Quiz'],
+  ['45', 'concepts, each with animation and quiz', 'Konzepte, jedes mit Animation und Quiz'],
   ['218', 'quiz questions', 'Quizfragen'],
   ['2,500+', 'commits since September 2026', 'Commits seit September 2026'],
 ];
@@ -62,47 +62,31 @@ export function AiEngineering() {
         <div className={pageStyles.sectionHeader}>
           <span className={pageStyles.sectionPill}>AI Engineering</span>
           <h2 className={pageStyles.sectionTitle}>
-            {de ? 'DeepWire: Software bauen mit einem Team aus KI-Agenten' : 'DeepWire: building software with a team of AI agents'}
+            {de ? 'DeepWire: Software bauen mit KI-Agenten' : 'DeepWire: building software with AI agents'}
           </h2>
           <p className={pageStyles.sectionDesc}>
             {de
-              ? 'Eigenes Projekt seit September 2026, live als Beta. Eine Lernplattform für Netzwerke, Robotik und Python, zuerst auf Arabisch, geschrieben von KI-Coding-Agenten, die ich steuere.'
-              : 'Own project since September 2026, live as a beta. An Arabic-first learning site for networking, robotics and Python, written by AI coding agents that I direct.'}
+              ? 'Eigenes Projekt, live als Beta: eine Lernplattform für Netzwerke, Robotik und Python, gebaut von KI-Agenten, die ich steuere.'
+              : 'Own project, live as a beta: a learning site for networking, robotics and Python, built by AI agents that I direct.'}
           </p>
         </div>
 
         <div className={pageStyles.card}>
-          <p className={styles.body}>
-            {de
-              ? 'DeepWire erklärt ein technisches Konzept in unter zehn Minuten als Animation, durch die man Schritt für Schritt geht, mit einem kurzen Quiz am Ende. Die Seite läuft auf Handy und Desktop, auf Arabisch und Englisch.'
-              : 'DeepWire teaches one technical concept in under ten minutes as an animation you step through, with a short quiz at the end. It runs on phones and desktops, in Arabic and English.'}
-          </p>
-          <p className={styles.body}>
-            {de
-              ? 'Den Code haben größtenteils KI-Agenten geschrieben, bis zu neun parallel (GLM-Agenten auf z.ai, Gemini in Antigravity, Claude Code als Prüfer). Meine Arbeit war das Engineering darum herum:'
-              : 'Most of the code was written by AI agents, up to nine at a time (GLM agents on z.ai, Gemini in Antigravity, Claude Code as reviewer). My work was the engineering around them:'}
-          </p>
-          <ul className={styles.body}>
-            <li>
-              {de
-                ? 'Ein einseitiger Produktplan, auf den sich jede Aufgabe beziehen muss, damit die Agenten bauen, was Lernende brauchen.'
-                : 'A one-page product plan that every task has to point to, so the agents build what learners need.'}
-            </li>
-            <li>
-              {de
-                ? 'Schriftliche Regeln für die Agenten: was sie ändern dürfen, wie sie Arbeit belegen, wann sie stoppen.'
-                : 'Written rules for the agents: what they may change, how they prove their work, when they stop.'}
-            </li>
-            <li>
-              {de
-                ? 'Automatische Prüfungen, die jede Änderung vor dem Release bestehen muss: Lint, Tests und Bildvergleiche gegen 1.620 Referenz-Frames, in 8 GitHub-Actions-Workflows.'
-                : 'Automated checks every change has to pass before it ships: lint, tests and image comparison against 1,620 reference frames, in 8 GitHub Actions workflows.'}
-            </li>
-            <li>
-              {de
-                ? 'Jedes Ergebnis gegen den Plan prüfen und Arbeit zurückschicken, deren Bild nicht zum Text passt.'
-                : 'Reviewing each result against the plan, and sending back work whose picture does not match its text.'}
-            </li>
+          <ul className={styles.body} style={{ marginTop: 0 }}>
+            {(de
+              ? [
+                  'Bis zu 9 KI-Coding-Agenten parallel gesteuert (Claude Code, Gemini, GLM)',
+                  'Produktplan und Regeln geschrieben, nach denen sie arbeiten',
+                  'Automatische Prüfungen für jede Änderung: CI und Bildvergleiche',
+                ]
+              : [
+                  'Directed up to 9 AI coding agents in parallel (Claude Code, Gemini, GLM)',
+                  'Wrote the product plan and the rules they work by',
+                  'Automated checks on every change: CI and visual tests',
+                ]
+            ).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ul>
 
           <div className={styles.miniStats}>
@@ -130,11 +114,6 @@ export function AiEngineering() {
               {de ? 'Der Code ist privat; ich zeige ihn gern im Gespräch.' : 'The code is private; happy to walk you through it.'}
             </span>
           </div>
-          <p className={styles.note} style={{ marginTop: '16px', marginBottom: 0 }}>
-            {de
-              ? 'Auch diese Website ist so entstanden, mit Claude Code; jede Zahl darauf ist gegen die Quelldokumente geprüft.'
-              : 'This website was built the same way, with Claude Code; every number on it is checked against the source documents.'}
-          </p>
         </div>
       </div>
     </section>
