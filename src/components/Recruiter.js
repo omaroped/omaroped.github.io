@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import useGerman from './useGerman';
 import styles from './Recruiter.module.css';
 import pageStyles from '../pages/index.module.css';
@@ -26,19 +27,23 @@ const FACTS = [
 
 export function AtAGlance() {
   const de = useGerman();
+  const photo = useBaseUrl('/img/omar.jpg');
   return (
     <section className={styles.glance} aria-labelledby="glance-title">
       <h2 id="glance-title" className={styles.glanceTitle}>
         {de ? 'Auf einen Blick' : 'At a glance'}
       </h2>
-      <dl className={styles.facts}>
-        {FACTS.map(([en, deLabel, enValue, deValue]) => (
-          <div key={en} className={styles.fact}>
-            <dt>{de ? deLabel : en}</dt>
-            <dd>{de ? deValue : enValue}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className={styles.glanceBody}>
+        <img className={styles.photo} src={photo} alt="Omar Alobaid" width="320" height="320" loading="lazy" />
+        <dl className={styles.facts}>
+          {FACTS.map(([en, deLabel, enValue, deValue]) => (
+            <div key={en} className={styles.fact}>
+              <dt>{de ? deLabel : en}</dt>
+              <dd>{de ? deValue : enValue}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       <div className={styles.reach}>
         <a href="mailto:omar.alobaid@hsrw.org">omar.alobaid@hsrw.org</a>
         <a href="https://www.linkedin.com/in/omar-alobaid-28270a185">LinkedIn</a>

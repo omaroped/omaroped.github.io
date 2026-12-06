@@ -15,7 +15,24 @@
   margin: 0 0 14px;
 }
 
+.glanceBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.photo {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
 .facts {
+  flex: 1 1 auto;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px 28px;
@@ -172,6 +189,16 @@ ul.body li {
 @media (max-width: 600px) {
   .glance {
     padding: 16px;
+  }
+
+  .glanceBody {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .photo {
+    width: 96px;
+    height: 96px;
   }
 
   .facts {
