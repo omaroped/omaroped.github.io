@@ -10,7 +10,7 @@ import useGerman from './useGerman';
 // bump with radius 0.10 for the mesh, and a turbo-style colour scale.
 
 // Sensor positions from config/sensor_positions.json (x right, y from heel to toe).
-const SENSORS = [
+export const SENSORS = [
   [0.499, 0.204],
   [0.534, 0.359],
   [0.549, 0.566],
@@ -19,7 +19,7 @@ const SENSORS = [
 ];
 
 // Insole outline traced from assets/images/insole.png, heel at y = 0.
-const OUTLINE = [
+export const OUTLINE = [
   [0.548, 0.01], [0.616, 0.035], [0.64, 0.061], [0.651, 0.086], [0.656, 0.111], [0.659, 0.137],
   [0.661, 0.162], [0.661, 0.188], [0.661, 0.213], [0.661, 0.238], [0.661, 0.264], [0.661, 0.289],
   [0.661, 0.314], [0.661, 0.34], [0.663, 0.365], [0.665, 0.391], [0.669, 0.416], [0.674, 0.441],
@@ -38,10 +38,10 @@ const OUTLINE = [
 
 const SIGMA = 0.1;
 const RADIUS = 0.1;
-const MAX_FORCE = 100;
+export const MAX_FORCE = 100;
 const STEP_MS = 2600;
-const X0 = 0.32;
-const X1 = 0.7;
+export const X0 = 0.32;
+export const X1 = 0.7;
 
 // Load on each sensor over one step: [time of peak as part of the step, peak, width].
 const GAIT = [
@@ -59,7 +59,7 @@ const STOPS = [
   [217, 56, 6], [177, 25, 1], [122, 4, 3],
 ];
 
-function colour(v) {
+export function colour(v) {
   const t = Math.max(0, Math.min(1, v)) * (STOPS.length - 1);
   const i = Math.min(STOPS.length - 2, Math.floor(t));
   const f = t - i;
@@ -68,7 +68,7 @@ function colour(v) {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 
-function inside(x, y) {
+export function inside(x, y) {
   let hit = false;
   for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i, i += 1) {
     const [xi, yi] = OUTLINE[i];
@@ -78,7 +78,7 @@ function inside(x, y) {
   return hit;
 }
 
-function forcesAt(phase) {
+export function forcesAt(phase) {
   return GAIT.map(([peak, amp, width]) => {
     const d = Math.min(Math.abs(phase - peak), 1 - Math.abs(phase - peak));
     return amp * Math.exp(-((d / width) ** 2));
@@ -108,7 +108,7 @@ function buildHeatmap() {
 // Mesh: a regular grid clipped to the insole, split into triangles.
 const MESH_STEP = 0.022;
 
-function buildMesh() {
+export function buildMesh() {
   const cols = Math.ceil((X1 - X0) / MESH_STEP) + 1;
   const rows = Math.ceil(1 / MESH_STEP) + 1;
   const idx = [];
@@ -143,7 +143,7 @@ function buildMesh() {
   return { pts, tris };
 }
 
-function sizeCanvas(canvas) {
+export function sizeCanvas(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const { width, height } = canvas.getBoundingClientRect();
   if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {

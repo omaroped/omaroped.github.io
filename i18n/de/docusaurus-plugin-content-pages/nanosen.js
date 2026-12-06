@@ -2,7 +2,7 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import HeroSlideshow from '@site/src/components/HeroSlideshow';
+import AppTour from '@site/src/components/AppTour';
 import InsoleLive from '@site/src/components/InsoleLive';
 import Key from '@site/src/components/Key';
 import More from '@site/src/components/More';
@@ -12,35 +12,6 @@ import styles from '@site/src/pages/index.module.css';
 // German copy of src/pages/nanosen.js. Same facts as the English page, which is
 // backed by the internship report, the app documentation and the firmware
 // source. No company code is shown. Keep both pages in step.
-
-// Hardware first, then the app; captions match the figures further down.
-const heroSlides = [
-  {
-    src: '/img/nanosen/insole-sensors.jpg',
-    alt: 'Einlegesohle mit Kraftsensoren',
-    caption: 'Einlegesohle mit den Kraftsensoren',
-  },
-  {
-    src: '/img/nanosen/insole-wiring.jpg',
-    alt: 'Handgelötete Verdrahtung der Sohle',
-    caption: 'Handgelötete Verdrahtung',
-  },
-  {
-    src: '/img/nanosen/prototype-wireless.jpg',
-    alt: 'Drahtloser Prototyp mit ESP32 und LiPo-Akku',
-    caption: 'Drahtloser Prototyp: ESP32 und LiPo-Akku',
-  },
-  {
-    src: '/img/nanosen/app-heatmap.jpg',
-    alt: '2D-Druck-Heatmap der Sohle',
-    caption: 'Die App: 2D-Druck-Heatmap',
-  },
-  {
-    src: '/img/nanosen/app-3d-mesh.jpg',
-    alt: '3D-Verformungsansicht der Sohle',
-    caption: 'Die App: 3D-Verformungsansicht',
-  },
-];
 
 const text = { color: 'var(--ink-2)', lineHeight: '1.7', fontSize: '1rem' };
 const muted = { color: 'var(--ink-3)', fontSize: '0.92rem' };
@@ -149,8 +120,8 @@ function Hero() {
             <div className={styles.statLabel}>Hardware, C-Firmware und Python-App, alles selbst umgesetzt</div>
           </div>
         </div>
-        <div style={{ maxWidth: '760px', margin: '3rem auto 0' }}>
-          <HeroSlideshow slides={heroSlides} ratio="16 / 10" />
+        <div style={{ margin: '3rem auto 0' }}>
+          <AppTour />
         </div>
       </div>
     </header>
