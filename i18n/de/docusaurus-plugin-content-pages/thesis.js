@@ -537,8 +537,12 @@ function Takeaways() {
         </div>
       </div>
       <p style={{ ...muted, textAlign: 'center', marginTop: '32px', marginBottom: 0 }}>
-        Der Code liegt in einem privaten Repository: er enthält Lehrmaterial der Hochschule und Herstellercode unter
-        mehreren Lizenzen. Ich führe gern durch ihn.
+        Der Code ist Open Source (MIT):{' '}
+        <a href="https://github.com/omaroped/autonomous-limo-cobot-stacking">github.com/omaroped/autonomous-limo-cobot-stacking</a>.
+        <br />
+        Woran ich als Nächstes arbeite: eine KI-Schicht über dieser Pipeline, die eine Aufgabe in einfachem Arabisch
+        oder Englisch annimmt, die Schritte plant und sich von Fehlern erholt. Jede Aktion wird geprüft, bevor der
+        Roboter sich bewegt.
       </p>
       <div style={{ textAlign: 'center', marginTop: '24px' }}>
         <Link className={styles.primaryBtn} to="/#contact">

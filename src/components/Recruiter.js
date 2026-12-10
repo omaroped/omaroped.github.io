@@ -115,9 +115,33 @@ export function AiEngineering() {
             <a className={pageStyles.primaryBtn} href="https://deepwire.vercel.app">
               {de ? 'Live-Seite öffnen' : 'Open the live site'}
             </a>
-            <span className={styles.note}>
-              {de ? 'Der Code ist privat; ich zeige ihn gern im Gespräch.' : 'The code is private; happy to walk you through it.'}
-            </span>
+            <a className={styles.note} href="https://github.com/omaroped/deepwire">
+              {de ? 'Code auf GitHub (Open Source, MIT)' : 'Code on GitHub (open source, MIT)'}
+            </a>
+          </div>
+        </div>
+
+        <div className={pageStyles.card} style={{ marginTop: '1.5rem' }}>
+          <h3 style={{ marginTop: 0 }}>Qabas Studio</h3>
+          <p className={styles.body} style={{ marginTop: 0 }}>
+            {de
+              ? 'Ein freier Design-Editor für arabische Posts und Karussells. Ich habe ihn gebaut, weil die meisten Design-Tools arabischen Text noch kaputt machen (abgeschnittene Vokalzeichen, falsches Rechts-nach-links). Nur frei lizenzierte Schriften; Export als PNG, PDF und MP4.'
+              : 'A free design editor for Arabic posts and carousels. I built it because most design tools still break Arabic text (cut-off diacritics, broken right-to-left). Openly licensed fonts only; PNG, PDF and MP4 export.'}
+          </p>
+          <div className={styles.tags}>
+            {['Next.js', 'React', 'TypeScript', 'RTL', 'Arabic typography', 'Cloudflare Pages'].map((t) => (
+              <span key={t} className={pageStyles.techTag}>
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className={styles.actions}>
+            <a className={pageStyles.primaryBtn} href="https://qabas-studio-v2.pages.dev">
+              {de ? 'Live-Seite öffnen' : 'Open the live site'}
+            </a>
+            <a className={styles.note} href="https://github.com/omaroped/qabas-studio-v2">
+              {de ? 'Code auf GitHub (Open Source, MIT)' : 'Code on GitHub (open source, MIT)'}
+            </a>
           </div>
         </div>
       </div>

@@ -534,8 +534,11 @@ function Takeaways() {
         </div>
       </div>
       <p style={{ ...muted, textAlign: 'center', marginTop: '32px', marginBottom: 0 }}>
-        The code is in a private repository: it contains university lab material and vendor code under several
-        licences. Happy to walk through it.
+        The code is open source (MIT):{' '}
+        <a href="https://github.com/omaroped/autonomous-limo-cobot-stacking">github.com/omaroped/autonomous-limo-cobot-stacking</a>.
+        <br />
+        What I'm working on next: an AI layer on top of this pipeline that takes a task in plain Arabic or English,
+        plans the steps and recovers from failures, with every action checked before the robot moves.
       </p>
       <div style={{ textAlign: 'center', marginTop: '24px' }}>
         <Link className={styles.primaryBtn} to="/#contact">
